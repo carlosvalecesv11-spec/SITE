@@ -395,7 +395,8 @@ section[id] { scroll-margin-top: var(--altura-menu); }
 .hero__arco--foto { aspect-ratio: auto; border-radius: 18px; }
 .hero__arco--foto::after { display: none; }
 .hero__visual--foto .hero__borboleta { display: none; }
-.hero__arco--foto .hero__foto { height: auto; display: block; }
+.hero__arco--foto { padding: 16px; }
+.hero__arco--foto .hero__foto { height: auto; display: block; border-radius: 12px; }
 .hero__arco--foto .reserva { aspect-ratio: 4 / 5; }
 
 .hero__borboleta {
