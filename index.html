@@ -198,8 +198,11 @@
     });
   </script>
 
-  <!-- 1º o conteúdo, 2º o código que monta a página -->
-  <script src="dados/site.js"></script>
-  <script src="js/montar-site.js"></script>
+  <!-- 1º o conteúdo, 2º o código que monta a página.
+       O número no fim do endereço faz o navegador sempre buscar a versão mais nova do conteúdo. -->
+  <script>
+    document.write('<script src="dados/site.js?v=' + Date.now() + '"><\/script>');
+    document.write('<script src="js/montar-site.js?v=' + Date.now() + '"><\/script>');
+  </script>
 </body>
 </html>
