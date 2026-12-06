@@ -34,8 +34,7 @@ const SITE = {
   contato: {
     // Número do WhatsApp: só números, com 55 (Brasil) + DDD + número.
     // Exemplo: (11) 98765-4321 vira "5511987654321"
-    // ATENÇÃO: este número é PROVISÓRIO. Troque quando tiver o número real.
-    whatsapp: "5500000000000",
+    whatsapp: "5598970257225",
 
     // Nome de usuário das redes, SEM o @
     instagram: "ateliecriativa",
