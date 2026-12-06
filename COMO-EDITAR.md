@@ -39,6 +39,9 @@ O painel precisa de uma "chave" do GitHub para conseguir salvar no site. Você c
   - Toque no **✕** para tirar uma foto.
   - O painel diminui o tamanho das fotos sozinho, então o site continua rápido.
 - **Preço:** digite só o número (ex.: `35`) que ele vira `R$ 35,00`. Pode escrever também `A partir de R$ 35,00`. Vazio mostra "Consulte valores".
+- **Cores:** em **Cores que a cliente pode escolher**, escreva as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = o produto não tem escolha de cor.
+  - Em **Quantas cores a cliente escolhe**, coloque `1` para uma cor só, ou `5` num kit em que ela escolhe 5 cores.
+  - Se uma cor tiver um nome diferente (ex.: `Goiabinha`) e a bolinha sair listrada, escreva o código da cor junto: `Goiabinha #F07E86`. O código aparece só na bolinha, não no pedido.
 - **Produto novo:** toque em **+ Novo produto**. Em categoria, escolha uma aba ou **+ Nova categoria…** para criar uma aba nova.
 - **Apagar produto:** abra o produto e toque em **Apagar este produto** (lá embaixo).
 - Depois de tocar em **Salvar e publicar**, espere a mensagem **"Pronto!"**. O site atualiza em 1 a 3 minutos.
@@ -134,6 +137,18 @@ Na ficha do produto, as fotos passam para o lado. Para colocar mais de uma, escr
 
 A primeira foto da lista é a que aparece no card. O card mostra um numerozinho com a quantidade de fotos.
 
+### Cores que a cliente escolhe
+
+Cada produto tem a linha `cores`. Escreva as cores entre os colchetes, cada uma entre aspas, separadas por vírgula:
+
+```js
+      cores: ["Rosa bebê", "Branco", "Azul bebê", "Lilás"],
+```
+
+- `cores: []` (vazio) = o produto não tem escolha de cor, e o botão **Adicionar à sacola** coloca direto na sacola.
+- Para a cliente escolher **mais de uma cor** (ex.: kit com 5 faixas), coloque também `quantasCores: 5,` no produto.
+- Cor com nome diferente, que fica com a bolinha listrada? Escreva o código da cor junto: `"Goiabinha #F07E86"`.
+
 ---
 
 ## 4. Adicionar e remover produtos
@@ -220,6 +235,42 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 ---
 
+## Sacola e pedido pelo WhatsApp (como funciona)
+
+1. A cliente toca em **Adicionar à sacola**. Se o produto tiver cores, abre a ficha para ela escolher as cores, a quantidade e a personalização (ex.: nome para bordar).
+2. No ícone da sacola (lá em cima, ao lado dos 3 tracinhos) ela vê os itens, os preços, digita o CEP e vê o total.
+3. Ao tocar em **Fazer encomenda**, aparece a tela **"Estamos te levando para o WhatsApp…"** e o WhatsApp abre com o pedido todo escrito: número do pedido (ex.: `AC-123456`), produtos, cores, quantidades, personalização, valores, CEP, cidade e nome.
+4. É só você conferir e confirmar as cores, o prazo e o frete com ela.
+
+Os textos da sacola ficam na parte **5. TEXTOS**, em `sacola`. As frases do começo e do fim da mensagem ficam na parte **1**, em `pedidoInicio` e `pedidoFim`.
+
+### Frete (parte 6. FRETE)
+
+O site não calcula o frete dos Correios sozinho. Ele mostra uma **estimativa** com os valores que você colocar na parte **6. FRETE**:
+
+```js
+    gratisAcimaDe: "R$ 200,00",
+
+    porRegiao: {
+      "Norte": "R$ 35,00",
+      "Nordeste": "R$ 20,00",
+      "Centro-Oeste": "R$ 30,00",
+      "Sudeste": "R$ 30,00",
+      "Sul": "R$ 35,00",
+    },
+
+    porEstado: {
+      "MA": "R$ 12,00",
+    },
+```
+
+- Valor vazio (`""`) = na sacola aparece **"A calcular no WhatsApp"**.
+- `porEstado` vale mais que a região (ex.: um valor menor para o seu estado).
+- `gratisAcimaDe` vazio = sem frete grátis.
+- Os valores acima são só exemplo: coloque os seus.
+
+---
+
 ## 7. Salvar e ver no site
 
 1. Depois de editar, toque no botão verde **Commit changes** (lá em cima).
@@ -272,3 +323,7 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 | Texto e foto da seção Sobre | Parte 5: `sobre` |
 | Seção das noivas | Parte 5: `noivas` |
 | Slogan do rodapé | Parte 5: `slogan` |
+| Cores de cada produto | Parte 3: `cores` e `quantasCores` (ou pelo painel) |
+| Textos da sacola e da tela "te levando para o WhatsApp" | Parte 5: `sacola` |
+| Frases do pedido que chega no WhatsApp | Parte 1: `pedidoInicio` e `pedidoFim` |
+| Valores do frete e frete grátis | Parte 6: `frete` |

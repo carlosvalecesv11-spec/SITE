@@ -208,9 +208,14 @@
     linhas.push('      descricao: ' + JSON.stringify(String(p.descricao || '')) + ',');
     linhas.push('      preco: ' + JSON.stringify(String(p.preco || '')) + ',');
     linhas.push('      foto: ' + foto + ',');
+    var cores = Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(',');
+    cores = cores.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+    linhas.push('      cores: [' + cores.map(function (c) { return JSON.stringify(c); }).join(', ') + '],');
+    var quantas = parseInt(p.quantasCores, 10);
+    if (quantas > 1) linhas.push('      quantasCores: ' + quantas + ',');
     // Campos extras que alguém tenha colocado à mão são mantidos
     Object.keys(p).forEach(function (chave) {
-      if (['nome', 'categoria', 'descricao', 'preco', 'foto'].indexOf(chave) !== -1) return;
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores'].indexOf(chave) !== -1) return;
       if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
       linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
     });
@@ -482,6 +487,9 @@
     $('campo-nome').value = p.nome || '';
     $('campo-preco').value = p.preco || '';
     $('campo-descricao').value = p.descricao || '';
+    $('campo-cores').value = (Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(','))
+      .map(function (c) { return String(c || '').trim(); }).filter(Boolean).join(', ');
+    $('campo-quantas').value = parseInt(p.quantasCores, 10) > 1 ? parseInt(p.quantasCores, 10) : 1;
 
     var lista = categorias();
     $('campo-categoria').innerHTML = lista.map(function (c) {
@@ -548,9 +556,10 @@
   });
 
   // "35" vira "R$ 35,00"
+  // (também arruma "149. 90", "49.9" e "R$1.250,00")
   $('campo-preco').addEventListener('blur', function () {
-    var v = this.value.trim();
-    var m = v.replace(/^R\$\s*/i, '').match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
+    var v = this.value.trim().replace(/^R\$/i, '').replace(/\s+/g, '');
+    var m = v.match(/^(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:[.,](\d{1,2}))?$/);
     if (m) this.value = 'R$ ' + m[1] + ',' + ((m[2] || '') + '00').slice(0, 2);
   });
 
@@ -602,6 +611,9 @@
     produto.categoria = categoria;
     produto.descricao = $('campo-descricao').value.replace(/\s*\n\s*/g, ' ').trim();
     produto.preco = $('campo-preco').value.trim();
+    produto.cores = $('campo-cores').value.split(',').map(function (c) { return c.trim(); }).filter(Boolean);
+    var quantas = parseInt($('campo-quantas').value, 10);
+    if (quantas > 1) produto.quantasCores = quantas; else delete produto.quantasCores;
 
     aviso('Preparando as fotos…', { carregando: true });
     var base = apelido(nome) || 'produto';

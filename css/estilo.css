@@ -1175,6 +1175,300 @@ section[id] { scroll-margin-top: var(--altura-menu); }
 /* =====================================================================
    Telas maiores
    ===================================================================== */
+/* ---------- Opções na ficha: cores, quantidade, personalização ---------- */
+.opcoes { display: grid; gap: 18px; margin: 20px 0 18px; padding-top: 18px; border-top: 1px solid var(--linha); }
+.opcoes__grupo { display: grid; gap: 8px; }
+.opcoes__linha { grid-template-columns: 1fr auto; align-items: center; }
+.opcoes__rotulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.opcoes__rotulo .icone { width: 16px; height: 16px; color: var(--rosa-escuro); }
+.opcoes__contagem { color: var(--rosa-texto); letter-spacing: .04em; text-transform: none; font-weight: 500; }
+.opcoes__erro { margin: 0; font-size: 13px; color: #B23B3B; }
+.opcoes__campo {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: var(--branco);
+  font-family: var(--fonte-texto);
+  font-size: 16px; /* evita o zoom automático do iPhone */
+  color: var(--texto);
+}
+.opcoes__campo:focus { outline: 2px solid var(--rosa); outline-offset: 0; border-color: var(--rosa); }
+
+.cores { display: flex; flex-wrap: wrap; gap: 8px; }
+.cor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px 6px 7px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--branco);
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.cor:hover { border-color: var(--rosa); }
+.cor[aria-pressed="true"] { border-color: var(--rosa-escuro); background: var(--rosa-claro); box-shadow: inset 0 0 0 1px var(--rosa-escuro); font-weight: 600; }
+.cor__bolinha {
+  position: relative;
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(30, 26, 26, .15);
+}
+.cor__bolinha--sem { background: repeating-linear-gradient(45deg, var(--rosa-claro) 0 4px, var(--branco) 4px 8px); }
+.cor[aria-pressed="true"] .cor__bolinha::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--rosa-escuro);
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--branco);
+}
+.contador button {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--rosa-escuro);
+  cursor: pointer;
+}
+.contador .icone { width: 18px; height: 18px; }
+.contador__numero { min-width: 26px; text-align: center; font-weight: 600; }
+.contador--pequeno button { width: 36px; height: 36px; }
+.contador--pequeno .icone { width: 16px; height: 16px; }
+
+.ficha__duvida {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rosa-texto);
+  text-decoration: none;
+}
+.ficha__duvida .icone { width: 18px; height: 18px; }
+
+.produto__botao .icone { width: 17px; height: 17px; }
+@media (max-width: 599px) {
+  .produto__botao { letter-spacing: .08em; padding-left: 10px; padding-right: 10px; }
+  .produto__botao .icone { display: none; }
+}
+
+/* ---------- Botão da sacola no menu ---------- */
+.sacola-botao {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -6px;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
+}
+.sacola-botao .icone { width: 26px; height: 26px; }
+.sacola-botao__qtd {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rosa-escuro);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+}
+.sacola-botao__qtd[hidden] { display: none; }
+.sacola-botao--pula .sacola-botao__qtd { animation: pula .4s ease-out; }
+@keyframes pula { 50% { transform: scale(1.35); } }
+
+/* ---------- Avisinho "na sacola" ---------- */
+.avisinho {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 10px 10px 16px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: #fff;
+  font-size: 13.5px;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .5);
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .25s, opacity .25s, visibility .25s;
+}
+.avisinho--ativo { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+.avisinho span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.avisinho .icone { flex: 0 0 18px; width: 18px; height: 18px; color: var(--rosa); }
+.avisinho button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rosa);
+  color: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ---------- Janela da sacola ---------- */
+.sacola {
+  padding: 0;
+  border: 0;
+  margin: 0 0 0 auto;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  max-height: 100%;
+  background: var(--fundo);
+  color: var(--texto);
+}
+.sacola::backdrop { background: rgba(30, 26, 26, .55); }
+.sacola[open] { animation: sacola-entra .3s ease-out; }
+@keyframes sacola-entra { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.sacola__caixa { display: flex; flex-direction: column; min-height: 100%; padding: 0 var(--margem) 28px; }
+.sacola__topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 12px;
+  background: var(--fundo);
+  border-bottom: 1px solid var(--linha);
+}
+.sacola__topo .ficha__fechar { position: static; }
+.sacola__titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 30px; font-weight: 500; }
+
+.sacola__vazia { margin: auto 0; padding: 40px 0; display: grid; justify-items: center; gap: 14px; text-align: center; color: var(--texto-suave); }
+.sacola__vazia .icone { width: 54px; height: 54px; color: var(--rosa); }
+.sacola__vazia p { margin: 0; }
+
+.sacola__lista { margin: 0; padding: 0; list-style: none; }
+.sacola__item { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--linha); }
+.sacola__foto { flex: 0 0 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--rosa-claro); }
+.sacola__foto img,
+.sacola__foto .reserva { width: 100%; height: 100%; object-fit: cover; }
+.sacola__foto .reserva .icone { width: 34px; height: 34px; }
+.sacola__dados { flex: 1; min-width: 0; }
+.sacola__nome { margin: 0 0 2px; font-family: var(--fonte-titulo); font-size: 19px; font-weight: 600; line-height: 1.2; }
+.sacola__detalhe { margin: 0; font-size: 12.5px; color: var(--texto-suave); overflow-wrap: anywhere; }
+.sacola__preco { margin: 4px 0 8px; font-weight: 600; color: var(--rosa-escuro); }
+.sacola__acoes { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sacola__tirar,
+.sacola__esvaziar {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  font-family: var(--fonte-texto);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--texto-suave);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.sacola__entrega { display: grid; gap: 12px; padding: 18px 0 4px; }
+.sacola__cidade { margin: -4px 0 0; min-height: 1em; font-size: 13px; color: var(--rosa-texto); font-weight: 500; }
+.sacola__cidade:empty { display: none; }
+
+.sacola__resumo { margin: 16px 0 0; padding: 14px 0; border-top: 1px solid var(--linha); display: grid; gap: 8px; }
+.sacola__resumo div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sacola__resumo dt { color: var(--texto-suave); font-size: 14px; }
+.sacola__resumo dd { margin: 0; text-align: right; font-weight: 500; }
+.sacola__resumo small { font-size: 11.5px; color: var(--texto-suave); font-weight: 400; }
+.sacola__total { padding-top: 8px; border-top: 1px dashed var(--linha); }
+.sacola__total dt { color: var(--texto); font-weight: 600; }
+.sacola__total dd { font-size: 19px; font-weight: 600; color: var(--rosa-escuro); }
+
+.sacola__aviso { margin: 4px 0 14px; font-size: 12.5px; color: var(--texto-suave); }
+.sacola__finalizar { width: 100%; }
+.sacola__esvaziar { display: block; margin: 10px auto 0; }
+
+/* ---------- Tela "Estamos te levando para o WhatsApp" ---------- */
+.redirecionando {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--fundo);
+  animation: aparece .25s ease-out;
+}
+.redirecionando[hidden] { display: none; }
+@keyframes aparece { from { opacity: 0; } }
+.redirecionando__caixa { max-width: 340px; display: grid; justify-items: center; gap: 14px; text-align: center; }
+.redirecionando__caixa img { width: 110px; height: auto; }
+.redirecionando__roda {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--rosa-claro);
+  border-top-color: var(--rosa);
+  animation: gira .9s linear infinite;
+}
+@keyframes gira { to { transform: rotate(360deg); } }
+.redirecionando__titulo { margin: 4px 0 0; font-family: var(--fonte-titulo); font-size: 28px; line-height: 1.15; }
+.redirecionando__texto { margin: 0; color: var(--texto-suave); }
+.redirecionando__codigo {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--rosa-claro);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  color: var(--rosa-texto);
+}
+
 @media (min-width: 600px) {
   :root { --margem: 32px; }
   .secao { padding: 84px 0; }
@@ -1301,6 +1595,8 @@ section[id] { scroll-margin-top: var(--altura-menu); }
   .ficha__nome { font-size: 40px; }
 
   .whatsapp-flutuante { right: 26px; bottom: 26px; width: 62px; height: 62px; }
+  .sacola-botao { margin-right: 0; }
+  .avisinho { bottom: 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,6 +47,9 @@ const SITE = {
     geral: "Olá, Ateliê Criativa! Vi o site e gostaria de fazer uma encomenda.",
     produto: "Olá, Ateliê Criativa! Vi o site e tenho interesse em: [PRODUTO]. Pode me passar mais informações?",
     noivas: "Olá, Ateliê Criativa! Vou me casar e queria um orçamento de peças para noiva.",
+    // Começo e fim da mensagem do pedido que sai da sacola
+    pedidoInicio: "Olá, Ateliê Criativa! Quero fazer este pedido pelo site:",
+    pedidoFim: "Pode confirmar as cores, o prazo e o valor do frete?",
   },
 
 
@@ -97,6 +100,15 @@ const SITE = {
   //               VÁRIAS fotos (passam para o lado), entre colchetes:
   //               ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"]
   //               (as fotos precisam estar na pasta imagens/produtos)
+  //   cores     → cores que a cliente pode escolher na sacola, entre colchetes.
+  //               [] (vazio) = o produto não pede cor.
+  //               ["Rosa", "Branco", "Azul bebê"]
+  //               O site pinta a bolinha sozinho para as cores mais comuns.
+  //               Para uma cor diferente, coloque o código dela depois do
+  //               nome: "Goiabinha #F07E86"
+  //   quantasCores → (opcional) quantas cores a cliente escolhe.
+  //               Sem essa linha, ela escolhe 1. Para um kit de 5 cores:
+  //               quantasCores: 5,
   //
   // EXEMPLO de produto com preço e várias fotos (copie, cole e mude):
   //
@@ -106,6 +118,7 @@ const SITE = {
   //     descricao: "Tiara forrada com pérolas, confortável e leve.",
   //     preco: "R$ 45,00",
   //     foto: ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"],
+  //     cores: ["Branco", "Rosa", "Dourado"],
   //   },
   //
   // Para ADICIONAR um produto: copie um bloco inteiro, do { até o },
@@ -122,6 +135,7 @@ const SITE = {
       descricao: "Laço em linho adaptável pra bico de pato e faixa",
       preco: "R$ 49,90",
       foto: ["imagens/produtos/laco-bordado-20261206-185326-1.jpg", "imagens/produtos/laco-bordado-20261206-185326-2.jpg", "imagens/produtos/laco-bordado-20261206-185326-3.jpg"],
+      cores: [],
     },
 
     // ----- Tiaras -----
@@ -131,6 +145,7 @@ const SITE = {
       descricao: "Tiara inquebrável com dentinhos, ideal para meninas a partir de 5 anos. Personalizável nas cores de sua preferência.",
       preco: "R$ 64,90",
       foto: "imagens/produtos/tiara-jardim-das-borboletas-20261206-191551-1.jpg",
+      cores: [],
     },
 
     // ----- Faixas de bebê -----
@@ -140,6 +155,8 @@ const SITE = {
       descricao: "Personalize seu kit escolhendo as 5 cores de sua preferência, entre as opções disponíveis.",
       preco: "R$ 49,90",
       foto: "imagens/produtos/kit-faixa-de-bebe-20261206-191113-1.jpg",
+      cores: [],
+      quantasCores: 5,
     },
 
     // ----- Peças bordadas -----
@@ -149,6 +166,7 @@ const SITE = {
       descricao: "Vestidos com bordado feito à mão, personalizáveis com nome e desenhos.",
       preco: "",
       foto: "",
+      cores: [],
     },
     {
       nome: "Body bordado",
@@ -156,13 +174,15 @@ const SITE = {
       descricao: "Bodies com bordado personalizado, lindos para ensaios, mesversário e presentes.",
       preco: "",
       foto: "",
+      cores: [],
     },
     {
       nome: "Sapato personalizado",
       categoria: "Peças bordadas",
       descricao: "Sapatinhos bordados à mão, perfeitos para completar o look da sua princesa",
-      preco: "149. 90",
+      preco: "R$ 149,90",
       foto: ["imagens/produtos/sapato-personalizado-20261206-190852-1.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-2.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-3.jpg"],
+      cores: [],
     },
 
     // ----- Maternidade -----
@@ -172,6 +192,7 @@ const SITE = {
       descricao: "Enfeite de porta personalizado para dar as boas-vindas ao bebê na maternidade.",
       preco: "",
       foto: "",
+      cores: [],
     },
 
     // ----- Noivas -----
@@ -181,6 +202,7 @@ const SITE = {
       descricao: "Buquê feito à mão, que dura para sempre como lembrança do grande dia.",
       preco: "",
       foto: "",
+      cores: [],
     },
     {
       nome: "Porta-aliança",
@@ -188,6 +210,7 @@ const SITE = {
       descricao: "Porta-aliança artesanal para tornar a entrada das alianças ainda mais especial.",
       preco: "",
       foto: "",
+      cores: [],
     },
     {
       nome: "Acessórios de noiva",
@@ -195,6 +218,7 @@ const SITE = {
       descricao: "Acessórios para cabelo e sapato que dão o toque final ao visual da noiva.",
       preco: "",
       foto: "",
+      cores: [],
     },
 
     // ----- Sob encomenda -----
@@ -204,6 +228,7 @@ const SITE = {
       descricao: "Tem uma ideia? A gente borda! Peças únicas criadas sob encomenda.",
       preco: "",
       foto: "",
+      cores: [],
     },
 
   ],
@@ -270,7 +295,7 @@ const SITE = {
   secaoProdutos: {
     titulo: "Feitos com *carinho*",
     subtitulo: "Cada peça é produzida à mão e pode ser personalizada com nome, cores e detalhes.",
-    botao: "Encomendar",
+    botao: "Adicionar à sacola",
     semPreco: "Consulte valores",           // aparece quando o preço está vazio
     botaoCatalogo: "Ver catálogo completo",
   },
@@ -342,10 +367,52 @@ const SITE = {
     botao: "Chamar no WhatsApp",
   },
 
+  // ----- Sacola (carrinho) -----
+  sacola: {
+    titulo: "Sua sacola",
+    vazia: "Sua sacola está vazia.",
+    personalizacao: "Personalização (opcional)",
+    dicaPersonalizacao: "Ex.: nome para bordar, tema, data",
+    botaoFinalizar: "Fazer encomenda",
+    aviso: "O pedido é enviado pelo WhatsApp, onde o ateliê confirma as cores, o prazo e o frete.",
+    redirecionando: "Estamos te levando para o WhatsApp…",
+    redirecionandoDetalhe: "Sua sacola já vai escrita na mensagem. É só tocar em enviar.",
+  },
+
   // ----- Rodapé -----
   rodape: {
     envio: "Envio para todo o Brasil",
     direitos: "Todos os direitos reservados.",   // o ano é colocado sozinho
+  },
+
+  // ===================================================================
+  // 6. FRETE
+  // ===================================================================
+  //
+  // Na sacola, a cliente digita o CEP e o site mostra a cidade dela.
+  // Se você preencher os valores abaixo, o site também mostra uma
+  // ESTIMATIVA do frete. O valor final é sempre confirmado no WhatsApp.
+  //
+  // Valor vazio ("") = aparece "a calcular no WhatsApp".
+  // Exemplo: Nordeste: "R$ 20,00",
+
+  frete: {
+    // Frete grátis para pedidos a partir deste valor. Ex.: "R$ 200,00"
+    gratisAcimaDe: "",
+
+    // Valor por região do Brasil
+    porRegiao: {
+      "Norte": "",
+      "Nordeste": "",
+      "Centro-Oeste": "",
+      "Sudeste": "",
+      "Sul": "",
+    },
+
+    // (Opcional) Valor para um estado específico, que vale mais que a região.
+    // Use a sigla do estado. Ex.: "MA": "R$ 12,00",
+    porEstado: {
+    },
   },
 
 };
