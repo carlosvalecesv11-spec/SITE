@@ -119,7 +119,7 @@ const SITE = {
     {
       nome: "Laço Bordado",
       categoria: "Laços",
-      descricao: "Laço em linho bordado adaptável pra bico de pato e faixa",
+      descricao: "Laço em linho adaptável pra bico de pato e faixa",
       preco: "R$ 49,90",
       foto: ["imagens/produtos/laco-bordado-20261206-185326-1.jpg", "imagens/produtos/laco-bordado-20261206-185326-2.jpg", "imagens/produtos/laco-bordado-20261206-185326-3.jpg"],
     },
