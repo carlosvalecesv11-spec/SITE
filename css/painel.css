@@ -1,0 +1,237 @@
+/* =====================================================================
+   Painel de produtos (painel.html)
+   ===================================================================== */
+
+.painel { background: var(--fundo); min-height: 100vh; }
+
+.painel__topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(250, 246, 241, .97);
+  border-bottom: 1px solid var(--linha);
+}
+.painel__marca { display: flex; align-items: center; gap: 8px; }
+.painel__marca img { width: 46px; height: auto; }
+.painel__nome {
+  display: block;
+  font-family: var(--fonte-nome);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--dourado);
+}
+.painel__subnome {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.painel__acoes-topo { display: flex; gap: 4px; }
+.painel__link {
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rosa-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.painel__conteudo { max-width: 640px; margin: 0 auto; padding: 20px 16px 80px; }
+
+.tela__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.tela__titulo em { color: var(--rosa); font-style: italic; }
+.tela__dica { color: var(--texto-suave); font-size: 13.5px; }
+.tela--centro { text-align: center; padding-top: 60px; }
+.carregando { color: var(--texto-suave); }
+
+/* Formulário */
+.campos { display: grid; gap: 18px; margin-top: 18px; }
+.campo { display: grid; gap: 6px; }
+.campo__rotulo {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.campo__dica { font-size: 12.5px; color: var(--texto-suave); }
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 16px; /* 16px evita o zoom automático do iPhone */
+  color: var(--texto);
+}
+.campo textarea { resize: vertical; line-height: 1.5; }
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus { outline: 2px solid var(--rosa); outline-offset: 0; border-color: var(--rosa); }
+
+.form__botoes { display: grid; gap: 10px; margin-top: 6px; }
+
+.painel__voltar,
+.painel__apagar {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.painel__voltar { color: var(--rosa-texto); margin-bottom: 8px; }
+.painel__apagar { color: #B23B3B; margin-top: 12px; justify-self: center; }
+
+/* Ajuda para criar a chave */
+.ajuda {
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--branco);
+  font-size: 14px;
+}
+.ajuda summary { font-weight: 600; cursor: pointer; color: var(--rosa-texto); }
+.ajuda ol { padding-left: 20px; list-style: decimal; display: grid; gap: 8px; margin: 14px 0; }
+.ajuda code { background: var(--rosa-claro); padding: 1px 5px; border-radius: 4px; }
+.ajuda p { margin: 0; color: var(--texto-suave); }
+
+/* Lista de produtos */
+.lista__cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lista__cabeca .tela__titulo { margin: 0; }
+.lista__cabeca .botao { min-height: 44px; padding: 10px 16px; }
+
+.grupo { margin-top: 24px; }
+.grupo__titulo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--dourado-texto);
+  margin-bottom: 8px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--branco);
+  text-align: left;
+  cursor: pointer;
+}
+.item:hover { border-color: var(--rosa); }
+.item__foto {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--rosa-claro);
+}
+.item__foto img,
+.item__foto .reserva { width: 100%; height: 100%; object-fit: cover; }
+.item__texto { flex: 1; min-width: 0; }
+.item__nome { display: block; font-weight: 600; font-size: 15px; }
+.item__detalhe { display: block; font-size: 12.5px; color: var(--texto-suave); }
+.item__sem-foto { color: var(--rosa-texto); font-weight: 600; }
+.item__seta { color: var(--rosa); font-size: 20px; }
+
+/* Fotos do produto */
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fotos:empty { display: none; }
+.foto {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--rosa-claro);
+  border: 2px solid transparent;
+}
+.foto--capa { border-color: var(--rosa); }
+.foto img { width: 100%; height: 100%; object-fit: cover; }
+.foto__botao {
+  position: absolute;
+  top: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 253, 251, .94);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .35);
+}
+.foto__botao--capa { left: 4px; color: var(--dourado); }
+.foto__botao--tirar { right: 4px; color: #B23B3B; }
+.foto--capa .foto__botao--capa { background: var(--rosa); color: #fff; }
+.foto__selo {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--rosa);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+.fotos__adicionar { cursor: pointer; }
+
+/* Aviso por cima */
+.aviso {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(30, 26, 26, .5);
+}
+.aviso__caixa {
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 22px 22px;
+  border-radius: 16px;
+  background: var(--fundo);
+  text-align: center;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.aviso__texto { margin: 0; white-space: pre-line; }
+.aviso__roda {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--rosa-claro);
+  border-top-color: var(--rosa);
+  animation: gira 0.9s linear infinite;
+}
+@keyframes gira { to { transform: rotate(360deg); } }

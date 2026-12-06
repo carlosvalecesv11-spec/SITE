@@ -1,0 +1,588 @@
+/* =====================================================================
+   Painel de produtos: adiciona fotos, preços e produtos pelo celular.
+
+   Como funciona: o painel lê o arquivo dados/site.js direto do GitHub,
+   mostra os produtos e, ao salvar, envia as fotos para imagens/produtos
+   e reescreve só a lista de produtos dentro de dados/site.js (o resto do
+   arquivo, com os textos e comentários, fica igual). Tudo vai num único
+   "commit", e o GitHub Pages atualiza o site sozinho.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var CONFIG = {
+    dono: 'carlosvalecesv11-spec',
+    repositorio: 'SITE',
+    ramo: 'main',
+    arquivo: 'dados/site.js',
+    pastaFotos: 'imagens/produtos',
+    tamanhoMaximoFoto: 1400,   // em pixels (lado maior)
+    qualidadeFoto: 0.85
+  };
+
+  // No GitHub Pages, descobre o dono e o repositório pelo endereço
+  (function () {
+    var m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    if (!m) return;
+    CONFIG.dono = m[1];
+    var primeiro = location.pathname.split('/').filter(Boolean)[0];
+    if (primeiro && !/\.html?$/i.test(primeiro)) CONFIG.repositorio = primeiro;
+  })();
+
+  var API = 'https://api.github.com/repos/' + CONFIG.dono + '/' + CONFIG.repositorio;
+  var CHAVE_GUARDADA = 'atelie-painel-chave';
+
+  var estado = {
+    chave: '',
+    texto: '',        // conteúdo atual de dados/site.js
+    sha: '',          // versão do arquivo (para não sobrescrever mudanças de outra pessoa)
+    site: null,       // o SITE lido do arquivo
+    produtos: [],
+    editando: -1,     // posição do produto aberto (-1 = novo)
+    fotos: [],        // fotos do produto aberto: { caminho } ou { arquivo, previa }
+    previas: {}       // fotos enviadas agora: caminho -> prévia local
+  };
+
+  // ---------------------------------------------------------------
+  // Ajudantes
+  // ---------------------------------------------------------------
+  function $(id) { return document.getElementById(id); }
+
+  function escapar(texto) {
+    return String(texto === undefined || texto === null ? '' : texto)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function apelido(texto) {
+    return String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function fotosDe(produto) {
+    var f = produto && produto.foto;
+    return (Array.isArray(f) ? f : [f]).map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+  }
+
+  function mostrarTela(id) {
+    ['tela-entrar', 'tela-lista', 'tela-editar', 'tela-carregando'].forEach(function (t) { $(t).hidden = t !== id; });
+    $('acoes-topo').hidden = id === 'tela-entrar' || id === 'tela-carregando';
+    window.scrollTo(0, 0);
+  }
+
+  // Aviso por cima da tela
+  function aviso(texto, opcoes) {
+    opcoes = opcoes || {};
+    $('aviso').hidden = false;
+    $('aviso-texto').textContent = texto;
+    $('aviso-roda').hidden = !opcoes.carregando;
+    $('aviso-ok').hidden = !!opcoes.carregando;
+    return new Promise(function (resolver) {
+      $('aviso-ok').onclick = function () { $('aviso').hidden = true; resolver(); };
+    });
+  }
+  function fecharAviso() { $('aviso').hidden = true; }
+
+  // Foto que existe no site; se ainda não publicou, busca direto do GitHub
+  function imagemDe(caminho, alt) {
+    if (estado.previas[caminho]) return '<img src="' + estado.previas[caminho] + '" alt="' + escapar(alt) + '">';
+    var cru = 'https://raw.githubusercontent.com/' + CONFIG.dono + '/' + CONFIG.repositorio + '/' + CONFIG.ramo + '/' + caminho;
+    return '<img src="' + escapar(caminho) + '" alt="' + escapar(alt) + '" loading="lazy" ' +
+      'onerror="if(!this.dataset.tentou){this.dataset.tentou=1;this.src=\'' + escapar(cru) + '\'}">';
+  }
+
+  // ---------------------------------------------------------------
+  // Conversa com o GitHub
+  // ---------------------------------------------------------------
+  function Erro(mensagem, status) { var e = new Error(mensagem); e.status = status; return e; }
+
+  function api(caminho, metodo, corpo) {
+    return fetch(API + caminho, {
+      method: metodo || 'GET',
+      cache: 'no-store',
+      headers: {
+        'Authorization': 'Bearer ' + estado.chave,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      },
+      body: corpo ? JSON.stringify(corpo) : undefined
+    }).catch(function () {
+      throw Erro('Não consegui falar com o GitHub. Confira a internet e tente de novo.', 0);
+    }).then(function (resposta) {
+      if (resposta.ok) return resposta.status === 204 ? null : resposta.json();
+      var s = resposta.status;
+      if (s === 401) throw Erro('A chave de acesso não funcionou (pode ter expirado ou sido copiada errada). Toque em "Sair" e entre com uma chave nova.', s);
+      if (s === 403 || s === 404) throw Erro('A chave não tem permissão para salvar no site. Ao criar a chave, escolha o repositório SITE e a permissão "Contents: Read and write".', s);
+      if (s === 409 || s === 422) throw Erro('O site mudou enquanto você editava. Vou recarregar os produtos: confira e salve de novo.', s);
+      throw Erro('O GitHub respondeu com um erro (' + s + '). Tente de novo daqui a pouco.', s);
+    });
+  }
+
+  function base64ParaTexto(b64) {
+    var binario = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(binario.length);
+    for (var i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function lerArquivoSite() {
+    return api('/contents/' + CONFIG.arquivo + '?ref=' + CONFIG.ramo).then(function (r) {
+      return { texto: base64ParaTexto(r.content), sha: r.sha };
+    });
+  }
+
+  // Executa o texto de dados/site.js e devolve o SITE
+  function avaliar(texto) {
+    try {
+      var site = new Function(texto + '\n;return typeof SITE === "undefined" ? null : SITE;')();
+      if (!site || !Array.isArray(site.produtos)) throw new Error('sem produtos');
+      return site;
+    } catch (e) {
+      throw Erro('O arquivo dados/site.js está com algum erro de digitação, então o painel não conseguiu ler. ' +
+        'Conserte pelo GitHub ou volte a versão anterior (veja o COMO-EDITAR.md).', 0);
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Reescrever só a lista de produtos dentro de dados/site.js
+  // ---------------------------------------------------------------
+
+  // Troca comentários e textos por espaços, para achar os colchetes certos
+  function mascarar(texto) {
+    var saida = texto.split('');
+    var i = 0, n = texto.length;
+    while (i < n) {
+      var c = texto[i], d = texto[i + 1];
+      if (c === '/' && d === '/') {
+        while (i < n && texto[i] !== '\n') saida[i++] = ' ';
+      } else if (c === '/' && d === '*') {
+        saida[i++] = ' '; saida[i++] = ' ';
+        while (i < n && !(texto[i] === '*' && texto[i + 1] === '/')) { if (texto[i] !== '\n') saida[i] = ' '; i++; }
+        if (i < n) { saida[i++] = ' '; saida[i++] = ' '; }
+      } else if (c === '"' || c === "'" || c === '`') {
+        saida[i++] = ' ';
+        while (i < n && texto[i] !== c) {
+          if (texto[i] === '\\') { saida[i++] = ' '; }
+          if (i < n && texto[i] !== '\n') saida[i] = ' ';
+          i++;
+        }
+        if (i < n) saida[i++] = ' ';
+      } else {
+        i++;
+      }
+    }
+    return saida.join('');
+  }
+
+  function acharListaDeProdutos(texto) {
+    var mascara = mascarar(texto);
+    var m = /\bprodutos\s*:\s*\[/.exec(mascara);
+    if (!m) return null;
+    var abre = m.index + m[0].length - 1;
+    var nivel = 0;
+    for (var i = abre; i < mascara.length; i++) {
+      var c = mascara[i];
+      if (c === '[' || c === '{') nivel++;
+      else if (c === ']' || c === '}') { nivel--; if (nivel === 0) return { abre: abre, fecha: i }; }
+    }
+    return null;
+  }
+
+  function textoDoProduto(p) {
+    var linhas = ['    {'];
+    var fotos = fotosDe(p);
+    var foto = fotos.length > 1 ? '[' + fotos.map(function (f) { return JSON.stringify(f); }).join(', ') + ']'
+      : JSON.stringify(fotos[0] || '');
+    linhas.push('      nome: ' + JSON.stringify(String(p.nome || '')) + ',');
+    linhas.push('      categoria: ' + JSON.stringify(String(p.categoria || '')) + ',');
+    linhas.push('      descricao: ' + JSON.stringify(String(p.descricao || '')) + ',');
+    linhas.push('      preco: ' + JSON.stringify(String(p.preco || '')) + ',');
+    linhas.push('      foto: ' + foto + ',');
+    // Campos extras que alguém tenha colocado à mão são mantidos
+    Object.keys(p).forEach(function (chave) {
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto'].indexOf(chave) !== -1) return;
+      if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
+      linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
+    });
+    linhas.push('    },');
+    return linhas.join('\n');
+  }
+
+  function montarTextoNovo(produtos) {
+    var lugar = acharListaDeProdutos(estado.texto);
+    if (!lugar) throw Erro('Não encontrei a lista de produtos dentro de dados/site.js. Confira se a linha "produtos: [" continua lá.', 0);
+
+    var partes = [];
+    var anterior = null;
+    produtos.forEach(function (p) {
+      var cat = String(p.categoria || '').trim();
+      if (cat !== anterior) {
+        partes.push((partes.length ? '\n' : '') + '    // ----- ' + (cat || 'Sem categoria') + ' -----');
+        anterior = cat;
+      }
+      partes.push(textoDoProduto(p));
+    });
+
+    var novo = estado.texto.slice(0, lugar.abre + 1) + '\n\n' + partes.join('\n') + '\n\n  ' + estado.texto.slice(lugar.fecha);
+
+    // Confere se o arquivo novo funciona antes de salvar
+    var conferido = avaliar(novo);
+    if (conferido.produtos.length !== produtos.length) throw Erro('Algo saiu errado ao montar a lista de produtos. Nada foi salvo.', 0);
+    return novo;
+  }
+
+  // ---------------------------------------------------------------
+  // Fotos: diminui o tamanho antes de enviar
+  // ---------------------------------------------------------------
+  function abrirImagem(arquivo) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(arquivo, { imageOrientation: 'from-image' }).catch(function () { return abrirComImg(arquivo); });
+    }
+    return abrirComImg(arquivo);
+  }
+  function abrirComImg(arquivo) {
+    return new Promise(function (resolver, rejeitar) {
+      var img = new Image();
+      img.onload = function () { resolver(img); };
+      img.onerror = rejeitar;
+      img.src = URL.createObjectURL(arquivo);
+    });
+  }
+
+  function comprimir(arquivo) {
+    return abrirImagem(arquivo).then(function (img) {
+      var largura = img.width, altura = img.height;
+      var escala = Math.min(1, CONFIG.tamanhoMaximoFoto / Math.max(largura, altura));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(largura * escala);
+      canvas.height = Math.round(altura * escala);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return new Promise(function (resolver) { canvas.toBlob(resolver, 'image/jpeg', CONFIG.qualidadeFoto); });
+    }).catch(function () {
+      throw Erro('Não consegui abrir a foto "' + arquivo.name + '". Se for do iPhone (formato HEIC), mude em Ajustes → Câmera → Formatos → Mais Compatível, ou mande um print da foto.', 0);
+    });
+  }
+
+  function blobParaBase64(blob) {
+    return new Promise(function (resolver, rejeitar) {
+      var leitor = new FileReader();
+      leitor.onload = function () { resolver(String(leitor.result).split(',')[1]); };
+      leitor.onerror = rejeitar;
+      leitor.readAsDataURL(blob);
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Publicar: fotos + dados/site.js num único commit
+  // ---------------------------------------------------------------
+  function publicar(fotosNovas, textoNovo, apagar, mensagem) {
+    var arvore = [];
+    var commitBase;
+
+    return lerArquivoSite().then(function (atual) {
+      if (atual.sha !== estado.sha) throw Erro('O arquivo dados/site.js mudou enquanto você editava. Vou recarregar os produtos: confira e salve de novo.', 409);
+      return api('/git/ref/heads/' + CONFIG.ramo);
+    }).then(function (ref) {
+      commitBase = ref.object.sha;
+      return api('/git/commits/' + commitBase);
+    }).then(function (commit) {
+      var corrente = Promise.resolve();
+      fotosNovas.forEach(function (f, i) {
+        corrente = corrente.then(function () {
+          aviso('Enviando foto ' + (i + 1) + ' de ' + fotosNovas.length + '…', { carregando: true });
+          return api('/git/blobs', 'POST', { content: f.base64, encoding: 'base64' });
+        }).then(function (blob) {
+          arvore.push({ path: f.caminho, mode: '100644', type: 'blob', sha: blob.sha });
+        });
+      });
+      return corrente.then(function () {
+        aviso('Salvando…', { carregando: true });
+        return api('/git/blobs', 'POST', { content: textoNovo, encoding: 'utf-8' });
+      }).then(function (blobTexto) {
+        estado.shaNovo = blobTexto.sha;
+        arvore.push({ path: CONFIG.arquivo, mode: '100644', type: 'blob', sha: blobTexto.sha });
+        return verificarApagar(apagar);
+      }).then(function (existentes) {
+        existentes.forEach(function (caminho) { arvore.push({ path: caminho, mode: '100644', type: 'blob', sha: null }); });
+        return api('/git/trees', 'POST', { base_tree: commit.tree.sha, tree: arvore });
+      });
+    }).then(function (tree) {
+      return api('/git/commits', 'POST', { message: mensagem, tree: tree.sha, parents: [commitBase] });
+    }).then(function (novo) {
+      return api('/git/refs/heads/' + CONFIG.ramo, 'PATCH', { sha: novo.sha, force: false });
+    }).then(function () {
+      estado.texto = textoNovo;
+      estado.sha = estado.shaNovo;
+    });
+  }
+
+  // Só apaga fotos que existem de verdade na pasta
+  function verificarApagar(caminhos) {
+    var lista = [];
+    var corrente = Promise.resolve();
+    caminhos.forEach(function (caminho) {
+      corrente = corrente.then(function () {
+        return api('/contents/' + caminho.split('/').map(encodeURIComponent).join('/') + '?ref=' + CONFIG.ramo)
+          .then(function () { lista.push(caminho); }, function () { /* não existe: ignora */ });
+      });
+    });
+    return corrente.then(function () { return lista; });
+  }
+
+  // ---------------------------------------------------------------
+  // Carregar e entrar
+  // ---------------------------------------------------------------
+  function carregar() {
+    mostrarTela('tela-carregando');
+    return lerArquivoSite().then(function (r) {
+      estado.texto = r.texto;
+      estado.sha = r.sha;
+      estado.site = avaliar(r.texto);
+      estado.produtos = JSON.parse(JSON.stringify(estado.site.produtos.filter(Boolean)));
+      desenharLista();
+      mostrarTela('tela-lista');
+    });
+  }
+
+  function entrar(chave) {
+    estado.chave = chave;
+    return carregar().then(function () {
+      localStorage.setItem(CHAVE_GUARDADA, chave);
+    }).catch(function (e) {
+      mostrarTela('tela-entrar');
+      if (e.status === 401 || e.status === 403 || e.status === 404) localStorage.removeItem(CHAVE_GUARDADA);
+      aviso(e.message);
+    });
+  }
+
+  $('form-entrar').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var chave = $('campo-chave').value.trim();
+    if (chave) entrar(chave);
+  });
+
+  $('botao-sair').addEventListener('click', function () {
+    if (!confirm('Sair do painel? Para entrar de novo, vai precisar colar a chave de acesso.')) return;
+    localStorage.removeItem(CHAVE_GUARDADA);
+    estado.chave = '';
+    $('campo-chave').value = '';
+    mostrarTela('tela-entrar');
+  });
+
+  // ---------------------------------------------------------------
+  // Lista de produtos
+  // ---------------------------------------------------------------
+  function categorias() {
+    var nomes = [];
+    var lista = (estado.site && estado.site.categorias && estado.site.categorias.lista) || [];
+    lista.forEach(function (c) { if (c && c.nome && nomes.indexOf(c.nome) === -1) nomes.push(c.nome); });
+    estado.produtos.forEach(function (p) { if (p.categoria && nomes.indexOf(p.categoria) === -1) nomes.push(p.categoria); });
+    return nomes;
+  }
+
+  function desenharLista() {
+    var grupos = {};
+    var ordem = [];
+    estado.produtos.forEach(function (p, i) {
+      var cat = String(p.categoria || 'Sem categoria');
+      if (!grupos[cat]) { grupos[cat] = []; ordem.push(cat); }
+      grupos[cat].push(i);
+    });
+
+    var semPreco = (estado.site.secaoProdutos && estado.site.secaoProdutos.semPreco) || 'Consulte valores';
+    $('lista-produtos').innerHTML = ordem.map(function (cat) {
+      return '<div class="grupo"><h2 class="grupo__titulo">' + escapar(cat) + '</h2>' +
+        grupos[cat].map(function (i) {
+          var p = estado.produtos[i];
+          var fotos = fotosDe(p);
+          return '<button type="button" class="item" data-produto="' + i + '">' +
+            '<span class="item__foto">' + (fotos.length ? imagemDe(fotos[0], '') : '<span class="reserva"></span>') + '</span>' +
+            '<span class="item__texto"><span class="item__nome">' + escapar(p.nome) + '</span>' +
+            '<span class="item__detalhe">' + escapar(String(p.preco || '').trim() || semPreco) + ' · ' +
+            (fotos.length ? fotos.length + (fotos.length > 1 ? ' fotos' : ' foto') : '<span class="item__sem-foto">sem foto</span>') +
+            '</span></span><span class="item__seta" aria-hidden="true">›</span></button>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  $('lista-produtos').addEventListener('click', function (e) {
+    var item = e.target.closest('[data-produto]');
+    if (item) abrirProduto(Number(item.getAttribute('data-produto')));
+  });
+  $('botao-novo').addEventListener('click', function () { abrirProduto(-1); });
+
+  // ---------------------------------------------------------------
+  // Editar produto
+  // ---------------------------------------------------------------
+  function abrirProduto(indice) {
+    estado.editando = indice;
+    var p = indice >= 0 ? estado.produtos[indice] : { nome: '', categoria: '', descricao: '', preco: '', foto: '' };
+    estado.fotos = fotosDe(p).map(function (c) { return { caminho: c }; });
+
+    $('titulo-editar').innerHTML = indice >= 0 ? 'Editar <em>produto</em>' : 'Novo <em>produto</em>';
+    $('campo-nome').value = p.nome || '';
+    $('campo-preco').value = p.preco || '';
+    $('campo-descricao').value = p.descricao || '';
+
+    var lista = categorias();
+    $('campo-categoria').innerHTML = lista.map(function (c) {
+      return '<option value="' + escapar(c) + '">' + escapar(c) + '</option>';
+    }).join('') + '<option value="__nova__">+ Nova categoria…</option>';
+    $('campo-categoria').value = p.categoria && lista.indexOf(p.categoria) !== -1 ? p.categoria : (lista[0] || '__nova__');
+    $('campo-categoria-nova').value = '';
+    $('campo-categoria-nova-caixa').hidden = $('campo-categoria').value !== '__nova__';
+
+    $('botao-apagar').hidden = indice < 0;
+    desenharFotos();
+    mostrarTela('tela-editar');
+  }
+
+  function desenharFotos() {
+    $('fotos').innerHTML = estado.fotos.map(function (f, i) {
+      var img = f.previa ? '<img src="' + f.previa + '" alt="">' : imagemDe(f.caminho, '');
+      return '<li class="foto' + (i === 0 ? ' foto--capa' : '') + '">' + img +
+        '<button type="button" class="foto__botao foto__botao--capa" data-capa="' + i + '" aria-label="Usar como foto principal">★</button>' +
+        '<button type="button" class="foto__botao foto__botao--tirar" data-tirar="' + i + '" aria-label="Tirar esta foto">✕</button>' +
+        (f.arquivo ? '<span class="foto__selo">nova</span>' : '') + '</li>';
+    }).join('');
+  }
+
+  $('fotos').addEventListener('click', function (e) {
+    var capa = e.target.closest('[data-capa]');
+    var tirar = e.target.closest('[data-tirar]');
+    if (capa) {
+      var i = Number(capa.getAttribute('data-capa'));
+      estado.fotos.unshift(estado.fotos.splice(i, 1)[0]);
+      desenharFotos();
+    } else if (tirar) {
+      estado.fotos.splice(Number(tirar.getAttribute('data-tirar')), 1);
+      desenharFotos();
+    }
+  });
+
+  $('campo-fotos').addEventListener('change', function () {
+    Array.prototype.forEach.call(this.files, function (arquivo) {
+      estado.fotos.push({ arquivo: arquivo, previa: URL.createObjectURL(arquivo) });
+    });
+    this.value = '';
+    desenharFotos();
+  });
+
+  $('campo-categoria').addEventListener('change', function () {
+    $('campo-categoria-nova-caixa').hidden = this.value !== '__nova__';
+    if (this.value === '__nova__') $('campo-categoria-nova').focus();
+  });
+
+  // "35" vira "R$ 35,00"
+  $('campo-preco').addEventListener('blur', function () {
+    var v = this.value.trim();
+    var m = v.replace(/^R\$\s*/i, '').match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
+    if (m) this.value = 'R$ ' + m[1] + ',' + ((m[2] || '') + '00').slice(0, 2);
+  });
+
+  function voltarParaLista() { desenharLista(); mostrarTela('tela-lista'); }
+  $('botao-voltar').addEventListener('click', voltarParaLista);
+  $('botao-cancelar').addEventListener('click', voltarParaLista);
+
+  function carimbo() {
+    var d = new Date();
+    function dois(n) { return ('0' + n).slice(-2); }
+    return d.getFullYear() + dois(d.getMonth() + 1) + dois(d.getDate()) + '-' + dois(d.getHours()) + dois(d.getMinutes()) + dois(d.getSeconds());
+  }
+
+  // Fotos que saíram e não são usadas em nenhum outro lugar do arquivo
+  function fotosParaApagar(antes, depois, textoNovo) {
+    return antes.filter(function (c) {
+      return depois.indexOf(c) === -1 && c.indexOf(CONFIG.pastaFotos + '/') === 0 && textoNovo.indexOf(c) === -1;
+    });
+  }
+
+  function salvar(produtosNovos, fotosNovas, fotosAntes, fotosDepois, mensagem) {
+    var textoNovo;
+    try { textoNovo = montarTextoNovo(produtosNovos); } catch (e) { return aviso(e.message); }
+    var apagar = fotosParaApagar(fotosAntes, fotosDepois, textoNovo);
+
+    return publicar(fotosNovas, textoNovo, apagar, mensagem).then(function () {
+      estado.produtos = produtosNovos;
+      fotosNovas.forEach(function (f) { estado.previas[f.caminho] = f.previa; });
+      voltarParaLista();
+      return aviso('Pronto! Salvo com sucesso.\nEm 1 a 3 minutos aparece no site.');
+    }).catch(function (e) {
+      if (e.status === 409 || e.status === 422) {
+        return aviso(e.message).then(function () { return carregar(); }).catch(function (e2) { aviso(e2.message); });
+      }
+      return aviso(e.message);
+    });
+  }
+
+  $('form-produto').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nome = $('campo-nome').value.trim();
+    var categoria = $('campo-categoria').value === '__nova__' ? $('campo-categoria-nova').value.trim() : $('campo-categoria').value;
+    if (!nome) { aviso('Escreva o nome do produto.'); return; }
+    if (!categoria) { aviso('Escolha a categoria (ou escreva o nome da nova categoria).'); return; }
+
+    var original = estado.editando >= 0 ? estado.produtos[estado.editando] : {};
+    var produto = JSON.parse(JSON.stringify(original));
+    produto.nome = nome;
+    produto.categoria = categoria;
+    produto.descricao = $('campo-descricao').value.replace(/\s*\n\s*/g, ' ').trim();
+    produto.preco = $('campo-preco').value.trim();
+
+    aviso('Preparando as fotos…', { carregando: true });
+    var base = apelido(nome) || 'produto';
+    var marca = carimbo();
+    var fotosNovas = [];
+    var corrente = Promise.resolve();
+    estado.fotos.forEach(function (f, i) {
+      if (!f.arquivo) return;
+      corrente = corrente.then(function () { return comprimir(f.arquivo); }).then(function (blob) {
+        f.caminho = CONFIG.pastaFotos + '/' + base + '-' + marca + '-' + (i + 1) + '.jpg';
+        return blobParaBase64(blob).then(function (b64) {
+          fotosNovas.push({ caminho: f.caminho, base64: b64, previa: f.previa });
+        });
+      });
+    });
+
+    corrente.then(function () {
+      var caminhos = estado.fotos.map(function (f) { return f.caminho; });
+      produto.foto = caminhos.length > 1 ? caminhos : (caminhos[0] || '');
+
+      var lista = estado.produtos.slice();
+      if (estado.editando >= 0) {
+        lista[estado.editando] = produto;
+      } else {
+        // produto novo entra logo depois do último da mesma categoria
+        var ultimo = -1;
+        lista.forEach(function (p, i) { if (apelido(p.categoria) === apelido(categoria)) ultimo = i; });
+        lista.splice(ultimo >= 0 ? ultimo + 1 : lista.length, 0, produto);
+      }
+      var mensagem = (estado.editando >= 0 ? 'Painel: atualiza ' : 'Painel: novo produto ') + nome;
+      return salvar(lista, fotosNovas, fotosDe(original), caminhos, mensagem);
+    }).catch(function (erro) { aviso(erro.message); });
+  });
+
+  $('botao-apagar').addEventListener('click', function () {
+    var p = estado.produtos[estado.editando];
+    if (!p || !confirm('Apagar "' + p.nome + '" do site? As fotos dele também saem.')) return;
+    aviso('Apagando…', { carregando: true });
+    var lista = estado.produtos.slice();
+    lista.splice(estado.editando, 1);
+    salvar(lista, [], fotosDe(p), [], 'Painel: apaga ' + p.nome);
+  });
+
+  // ---------------------------------------------------------------
+  // Começo
+  // ---------------------------------------------------------------
+  var guardada = localStorage.getItem(CHAVE_GUARDADA);
+  if (guardada) {
+    entrar(guardada).then(function () { fecharAvisoSeVazio(); });
+  } else {
+    mostrarTela('tela-entrar');
+  }
+  function fecharAvisoSeVazio() { if (!$('aviso-texto').textContent) fecharAviso(); }
+})();

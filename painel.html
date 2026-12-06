@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel | Ateliê Criativa</title>
+  <meta name="theme-color" content="#D49CA2">
+  <link rel="icon" type="image/png" href="imagens/logo/monograma-ac-pequeno.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/painel.css">
+</head>
+<body class="painel">
+
+  <!--
+    Painel para cadastrar produtos, fotos e preços pelo celular.
+    Ele salva as mudanças direto no arquivo dados/site.js do GitHub.
+    Como usar: veja o COMO-EDITAR.md, parte "Painel".
+  -->
+
+  <header class="painel__topo">
+    <div class="painel__marca">
+      <img src="imagens/logo/monograma-ac-pequeno.png" alt="" width="600" height="442">
+      <div>
+        <span class="painel__nome">Ateliê Criativa</span>
+        <span class="painel__subnome">Painel de produtos</span>
+      </div>
+    </div>
+    <div class="painel__acoes-topo" id="acoes-topo" hidden>
+      <a class="painel__link" href="catalogo.html" target="_blank" rel="noopener">Ver site</a>
+      <button type="button" class="painel__link" id="botao-sair">Sair</button>
+    </div>
+  </header>
+
+  <main class="painel__conteudo">
+
+    <!-- 1. Entrar (só na primeira vez) -->
+    <section class="tela" id="tela-entrar" hidden>
+      <h1 class="tela__titulo">Boas-vindas ao <em>painel</em></h1>
+      <p>Aqui você adiciona fotos, preços e produtos sem mexer em nenhum arquivo.</p>
+      <p>Para o painel conseguir salvar no site, cole abaixo a sua <strong>chave de acesso do GitHub</strong>. É só na primeira vez: depois o celular lembra.</p>
+      <form id="form-entrar" class="campos">
+        <label class="campo">
+          <span class="campo__rotulo">Chave de acesso</span>
+          <input type="password" id="campo-chave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..." required>
+        </label>
+        <button type="submit" class="botao botao--rosa">Entrar</button>
+      </form>
+      <details class="ajuda">
+        <summary>Como criar a chave de acesso?</summary>
+        <ol>
+          <li>Entre no GitHub pelo navegador e abra: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+          <li>Em <strong>Token name</strong>, escreva: <em>Painel do site</em>.</li>
+          <li>Em <strong>Expiration</strong>, escolha a maior validade que aparecer.</li>
+          <li>Em <strong>Repository access</strong>, toque em <strong>Only select repositories</strong> e escolha <strong>SITE</strong>.</li>
+          <li>Em <strong>Permissions</strong>, abra <strong>Repository permissions</strong>, procure <strong>Contents</strong> e escolha <strong>Read and write</strong>.</li>
+          <li>Toque em <strong>Generate token</strong> no fim da página, copie a chave (começa com <code>github_pat_</code>) e cole aqui.</li>
+        </ol>
+        <p>Não mande essa chave para ninguém: ela funciona como uma senha do site.</p>
+      </details>
+    </section>
+
+    <!-- 2. Lista de produtos -->
+    <section class="tela" id="tela-lista" hidden>
+      <div class="lista__cabeca">
+        <h1 class="tela__titulo">Seus <em>produtos</em></h1>
+        <button type="button" class="botao botao--rosa" id="botao-novo">+ Novo produto</button>
+      </div>
+      <p class="tela__dica">Toque num produto para colocar fotos, mudar o preço ou o texto.</p>
+      <div id="lista-produtos"></div>
+    </section>
+
+    <!-- 3. Editar produto -->
+    <section class="tela" id="tela-editar" hidden>
+      <button type="button" class="painel__voltar" id="botao-voltar">← Voltar</button>
+      <h1 class="tela__titulo" id="titulo-editar">Editar <em>produto</em></h1>
+
+      <form id="form-produto" class="campos" novalidate>
+        <div class="campo">
+          <span class="campo__rotulo">Fotos</span>
+          <ul class="fotos" id="fotos"></ul>
+          <label class="botao botao--contorno fotos__adicionar">
+            <input type="file" id="campo-fotos" accept="image/*" multiple hidden>
+            + Adicionar fotos
+          </label>
+          <span class="campo__dica">A primeira foto é a que aparece no card. Toque em ★ para escolher a principal.</span>
+        </div>
+
+        <label class="campo">
+          <span class="campo__rotulo">Nome do produto</span>
+          <input type="text" id="campo-nome" maxlength="80" required>
+        </label>
+
+        <label class="campo">
+          <span class="campo__rotulo">Categoria (aba do catálogo)</span>
+          <select id="campo-categoria"></select>
+        </label>
+        <label class="campo" id="campo-categoria-nova-caixa" hidden>
+          <span class="campo__rotulo">Nome da nova categoria</span>
+          <input type="text" id="campo-categoria-nova" maxlength="40" placeholder="Ex.: Chaveiros">
+        </label>
+
+        <label class="campo">
+          <span class="campo__rotulo">Preço</span>
+          <input type="text" id="campo-preco" inputmode="decimal" maxlength="40" placeholder="Ex.: 35 ou A partir de R$ 35,00">
+          <span class="campo__dica">Deixe vazio para mostrar "Consulte valores".</span>
+        </label>
+
+        <label class="campo">
+          <span class="campo__rotulo">Descrição</span>
+          <textarea id="campo-descricao" rows="4" maxlength="400"></textarea>
+        </label>
+
+        <div class="form__botoes">
+          <button type="submit" class="botao botao--rosa">Salvar e publicar</button>
+          <button type="button" class="botao botao--contorno" id="botao-cancelar">Cancelar</button>
+        </div>
+        <button type="button" class="painel__apagar" id="botao-apagar">Apagar este produto</button>
+      </form>
+    </section>
+
+    <!-- Carregando -->
+    <section class="tela tela--centro" id="tela-carregando">
+      <p class="carregando">Carregando…</p>
+    </section>
+  </main>
+
+  <!-- Aviso por cima de tudo (salvando, deu certo, deu erro) -->
+  <div class="aviso" id="aviso" hidden>
+    <div class="aviso__caixa" role="status" aria-live="polite">
+      <div class="aviso__roda" id="aviso-roda"></div>
+      <p class="aviso__texto" id="aviso-texto"></p>
+      <button type="button" class="botao botao--rosa" id="aviso-ok" hidden>Ok</button>
+    </div>
+  </div>
+
+  <script src="js/painel.js"></script>
+</body>
+</html>

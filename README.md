@@ -7,6 +7,7 @@ Site da loja Ateliê Criativa: bordados, laços, tiaras e acessórios de noiva f
 ```
 index.html           → página principal (não precisa editar)
 catalogo.html        → página do catálogo com abas (não precisa editar)
+painel.html          → painel para colocar fotos, preços e produtos pelo celular
 dados/site.js        → TODO o conteúdo do site: produtos, fotos, preços, textos, WhatsApp
 COMO-EDITAR.md       → passo a passo para editar o site pelo celular
 css/ e js/           → visual e código que monta a página (não precisa editar)

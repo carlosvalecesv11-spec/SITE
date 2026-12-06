@@ -8,6 +8,47 @@ O site tem duas páginas, e as duas leem esse mesmo arquivo:
 - **Página principal** (`index.html`): o topo, as categorias e os produtos numa faixa que passa para o lado.
 - **Catálogo** (`catalogo.html`): todos os produtos separados em **abas** (Laços, Tiaras...). Tocando numa peça, abre a ficha dela com as fotos.
 
+---
+
+## ⭐ Jeito mais fácil: o painel (fotos, preços e produtos)
+
+Para **colocar fotos, mudar preço, criar ou apagar produtos**, use o painel. Não precisa abrir nenhum arquivo.
+
+**Endereço do painel:** https://carlosvalecesv11-spec.github.io/SITE/painel.html
+(Salve nos favoritos do celular. Ele não aparece no site: só quem tem o endereço e a chave consegue usar.)
+
+### Primeira vez: criar a chave de acesso
+
+O painel precisa de uma "chave" do GitHub para conseguir salvar no site. Você cria uma vez só:
+
+1. No navegador do celular, entre no GitHub e abra: **github.com/settings/personal-access-tokens/new**
+2. Em **Token name**, escreva: `Painel do site`.
+3. Em **Expiration**, escolha a maior validade que aparecer.
+4. Em **Repository access**, toque em **Only select repositories** e escolha **SITE**.
+5. Em **Permissions**, abra **Repository permissions**, procure **Contents** e escolha **Read and write**.
+6. Toque em **Generate token** (no fim da página) e **copie** a chave que aparece (começa com `github_pat_`). Ela só aparece uma vez!
+7. Abra o painel, cole a chave e toque em **Entrar**. O celular lembra dela nas próximas vezes.
+
+> A chave funciona como uma senha: **não mande para ninguém**, nem por WhatsApp.
+> Se ela vencer ou você trocar de celular, é só criar outra do mesmo jeito.
+
+### Usando o painel
+
+- **Colocar fotos:** toque no produto → **+ Adicionar fotos** → escolha da galeria ou tire na hora. Pode escolher várias.
+  - A foto com a borda rosa é a principal (a do card). Toque na **★** de outra foto para trocar.
+  - Toque no **✕** para tirar uma foto.
+  - O painel diminui o tamanho das fotos sozinho, então o site continua rápido.
+- **Preço:** digite só o número (ex.: `35`) que ele vira `R$ 35,00`. Pode escrever também `A partir de R$ 35,00`. Vazio mostra "Consulte valores".
+- **Produto novo:** toque em **+ Novo produto**. Em categoria, escolha uma aba ou **+ Nova categoria…** para criar uma aba nova.
+- **Apagar produto:** abra o produto e toque em **Apagar este produto** (lá embaixo).
+- Depois de tocar em **Salvar e publicar**, espere a mensagem **"Pronto!"**. O site atualiza em 1 a 3 minutos.
+
+O painel cuida só dos **produtos**. Para trocar textos, WhatsApp ou depoimentos, use o jeito abaixo, editando o arquivo.
+
+---
+
+## Editando o arquivo (textos, WhatsApp, depoimentos)
+
 > **Use o navegador do celular** (Chrome ou Safari) entrando em **github.com** com a sua conta.
 > O aplicativo do GitHub não deixa editar arquivos.
 
