@@ -117,11 +117,11 @@ const SITE = {
 
     // ----- Laços -----
     {
-      nome: "Laços",
+      nome: "Laço Bordado",
       categoria: "Laços",
-      descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
-      preco: "",
-      foto: "",
+      descricao: "Laço em linho bordado adaptável pra bico de pato e faixa",
+      preco: "R$ 49,90",
+      foto: ["imagens/produtos/laco-bordado-20261206-185326-1.jpg", "imagens/produtos/laco-bordado-20261206-185326-2.jpg", "imagens/produtos/laco-bordado-20261206-185326-3.jpg"],
     },
 
     // ----- Tiaras -----
