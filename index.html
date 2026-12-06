@@ -22,7 +22,7 @@
 
   <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
+<body data-pagina="inicio">
 
   <!--
     ATENÇÃO: não é preciso editar este arquivo para mudar o conteúdo.
@@ -44,7 +44,8 @@
 
       <nav class="menu" id="menu" aria-label="Menu principal">
         <a href="#inicio">Início</a>
-        <a href="#produtos">Produtos</a>
+        <a href="catalogo.html">Catálogo</a>
+        <div class="menu__categorias" id="menu-categorias"></div>
         <a href="#noivas">Noivas</a>
         <a href="#sobre">Sobre</a>
         <a href="#depoimentos" data-se-depoimentos>Depoimentos</a>
@@ -74,7 +75,7 @@
           <p class="hero__subtitulo" data-texto="topo.subtitulo"></p>
           <div class="hero__botoes">
             <a class="botao botao--rosa" href="#" data-whatsapp="geral" data-texto="topo.botaoWhatsapp"></a>
-            <a class="botao botao--contorno" href="#produtos" data-texto="topo.botaoProdutos"></a>
+            <a class="botao botao--contorno" href="catalogo.html" data-texto="topo.botaoProdutos"></a>
           </div>
           <ul class="selos" id="selos"></ul>
         </div>
@@ -85,21 +86,30 @@
       </div>
     </section>
 
-    <!-- Categorias -->
-    <section class="secao" id="categorias">
+    <!-- Categorias (arrasta para o lado no celular) -->
+    <section class="secao secao--categorias" id="categorias">
       <div class="container">
         <h2 class="titulo-secao" data-texto="categorias.titulo"></h2>
+      </div>
+      <div class="container container--carrossel">
         <ul class="categorias" id="lista-categorias"></ul>
       </div>
     </section>
 
-    <!-- Produtos -->
+    <!-- Produtos (faixa que passa para o lado) -->
     <section class="secao secao--rosa-claro" id="produtos">
       <div class="container">
         <h2 class="titulo-secao" data-texto="secaoProdutos.titulo"></h2>
         <p class="subtitulo-secao" data-texto="secaoProdutos.subtitulo"></p>
         <div class="filtros" id="filtros" role="group" aria-label="Filtrar produtos por categoria"></div>
-        <ul class="produtos" id="lista-produtos"></ul>
+      </div>
+      <div class="container container--carrossel">
+        <div class="carrossel" data-carrossel>
+          <ul class="carrossel__trilho" id="carrossel-produtos"></ul>
+        </div>
+      </div>
+      <div class="container centro">
+        <a class="botao botao--contorno" href="catalogo.html" data-texto="secaoProdutos.botaoCatalogo"></a>
       </div>
     </section>
 
@@ -141,7 +151,11 @@
     <section class="secao secao--rosa-claro" id="depoimentos" hidden>
       <div class="container">
         <h2 class="titulo-secao" data-texto="secaoDepoimentos.titulo"></h2>
-        <ul class="depoimentos" id="lista-depoimentos"></ul>
+      </div>
+      <div class="container container--carrossel">
+        <div class="carrossel" data-carrossel>
+          <ul class="carrossel__trilho carrossel__trilho--depoimentos" id="lista-depoimentos"></ul>
+        </div>
       </div>
     </section>
 
@@ -151,8 +165,8 @@
         <h2 class="titulo-secao" data-texto="redes.titulo"></h2>
         <p class="subtitulo-secao" data-texto="redes.texto"></p>
         <div class="redes__botoes">
-          <a class="botao botao--contorno botao--icone" id="link-instagram" href="#" target="_blank" rel="noopener"></a>
-          <a class="botao botao--contorno botao--icone" id="link-tiktok" href="#" target="_blank" rel="noopener"></a>
+          <a class="botao botao--contorno botao--icone" data-rede="instagram" href="#" target="_blank" rel="noopener"></a>
+          <a class="botao botao--contorno botao--icone" data-rede="tiktok" href="#" target="_blank" rel="noopener"></a>
         </div>
       </div>
     </section>
@@ -163,7 +177,7 @@
         <div class="chamada__caixa">
           <h2 class="titulo-secao" data-texto="chamadaFinal.titulo"></h2>
           <p data-texto="chamadaFinal.texto"></p>
-          <a class="botao botao--branco botao--icone" href="#" data-whatsapp="geral" id="botao-chamada"></a>
+          <a class="botao botao--branco botao--icone" href="#" data-whatsapp="geral" data-botao-chamada></a>
         </div>
       </div>
     </section>
@@ -199,7 +213,7 @@
   </script>
 
   <!-- 1º o conteúdo, 2º o código que monta a página.
-       O número no fim do endereço faz o navegador sempre buscar a versão mais nova do conteúdo. -->
+       O número no fim do endereço faz o navegador sempre buscar a versão mais nova. -->
   <script>
     document.write('<script src="dados/site.js?v=' + Date.now() + '"><\/script>');
     document.write('<script src="js/montar-site.js?v=' + Date.now() + '"><\/script>');

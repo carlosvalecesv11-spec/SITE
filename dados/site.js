@@ -3,8 +3,8 @@
    =====================================================================
 
    Este é o ÚNICO arquivo que você precisa editar para mudar o site.
-   Fotos, preços, produtos, textos, WhatsApp, redes e depoimentos
-   ficam todos aqui. O passo a passo está no arquivo COMO-EDITAR.md.
+   Fotos, preços, produtos, abas do catálogo, textos, WhatsApp, redes e
+   depoimentos ficam todos aqui. O passo a passo está no COMO-EDITAR.md.
 
    REGRAS DE OURO (leia antes de editar):
 
@@ -51,30 +51,61 @@ const SITE = {
 
 
   // ===================================================================
-  // 2. PRODUTOS
+  // 2. CATEGORIAS (são as ABAS do catálogo)
+  // ===================================================================
+  //
+  // Cada categoria vira uma aba no catálogo e um círculo na página
+  // principal. A ordem aqui é a ordem das abas.
+  //
+  //   nome  → nome da aba (os produtos usam esse mesmo nome em "categoria")
+  //   texto → frase curtinha que aparece embaixo do círculo
+  //   icone → desenho do círculo (lista de ícones no fim deste arquivo)
+  //
+  // Uma aba só aparece se tiver pelo menos 1 produto.
+  // Para criar uma aba nova, copie uma linha, cole embaixo e mude.
+
+  categorias: {
+    titulo: "Nossas *Criações*",
+    lista: [
+      { nome: "Laços", texto: "Vários tamanhos, cores e tecidos", icone: "laco" },
+      { nome: "Tiaras", texto: "Para o dia a dia ou ocasiões especiais", icone: "tiara" },
+      { nome: "Faixas de bebê", texto: "Macias, delicadas e que não apertam", icone: "faixa" },
+      { nome: "Peças bordadas", texto: "Vestidos, bodies e sapatinhos", icone: "body" },
+      { nome: "Maternidade", texto: "Porta-maternidade para receber o bebê", icone: "porta" },
+      { nome: "Noivas", texto: "Buquê, porta-aliança e acessórios", icone: "aliancas" },
+      { nome: "Sob encomenda", texto: "Bordado livre do jeitinho que você imaginar", icone: "agulha" },
+    ],
+  },
+
+
+  // ===================================================================
+  // 3. PRODUTOS (o catálogo)
   // ===================================================================
   //
   // Cada produto é um bloco entre chaves { }, seguido de vírgula.
   //
   //   nome      → nome do produto (também vai na mensagem do WhatsApp)
-  //   categoria → precisa ser igual a uma destas 4:
-  //               "Bebê & Infantil", "Maternidade", "Noivas", "Sob encomenda"
-  //   descricao → texto curto que aparece no card
+  //   categoria → em qual aba ele aparece. Use o nome de uma categoria
+  //               da parte 2, escrito igual (ex.: "Tiaras").
+  //               Se usar um nome novo, o site cria uma aba nova sozinho.
+  //   descricao → texto do produto
   //   preco     → "" (vazio) mostra "Consulte valores"
   //               "R$ 35,00" mostra o preço
   //               "A partir de R$ 35,00" também funciona
   //   foto      → "" (vazio) mostra um bloco rosa-claro no lugar da foto
-  //               "imagens/produtos/laco-rosa.jpg" mostra a foto
-  //               (a foto precisa estar na pasta imagens/produtos)
+  //               UMA foto:  "imagens/produtos/tiara-perola.jpg"
+  //               VÁRIAS fotos (passam para o lado), entre colchetes:
+  //               ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"]
+  //               (as fotos precisam estar na pasta imagens/produtos)
   //
-  // EXEMPLO de produto com preço e foto (copie, cole na lista e mude):
+  // EXEMPLO de produto com preço e várias fotos (copie, cole e mude):
   //
   //   {
-  //     nome: "Laço de cetim rosa",
-  //     categoria: "Bebê & Infantil",
-  //     descricao: "Laço de cetim com bico de crochê, tamanho médio.",
-  //     preco: "R$ 35,00",
-  //     foto: "imagens/produtos/laco-rosa.jpg",
+  //     nome: "Tiara de pérolas",
+  //     categoria: "Tiaras",
+  //     descricao: "Tiara forrada com pérolas, confortável e leve.",
+  //     preco: "R$ 45,00",
+  //     foto: ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"],
   //   },
   //
   // Para ADICIONAR um produto: copie um bloco inteiro, do { até o },
@@ -84,46 +115,52 @@ const SITE = {
 
   produtos: [
 
-    // ----- Bebê & Infantil -----
+    // ----- Laços -----
     {
       nome: "Laços",
-      categoria: "Bebê & Infantil",
+      categoria: "Laços",
       descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
       preco: "",
       foto: "",
     },
+
+    // ----- Tiaras -----
     {
       nome: "Tiaras",
-      categoria: "Bebê & Infantil",
+      categoria: "Tiaras",
       descricao: "Tiaras confortáveis e cheias de charme, para o dia a dia ou ocasiões especiais.",
       preco: "",
       foto: "",
     },
+
+    // ----- Faixas de bebê -----
+    {
+      nome: "Faixa de bebê",
+      categoria: "Faixas de bebê",
+      descricao: "Faixas macias e delicadas, que não apertam e ficam lindas nas fotos.",
+      preco: "",
+      foto: "",
+    },
+
+    // ----- Peças bordadas -----
     {
       nome: "Vestido bordado",
-      categoria: "Bebê & Infantil",
+      categoria: "Peças bordadas",
       descricao: "Vestidos com bordado feito à mão, personalizáveis com nome e desenhos.",
       preco: "",
       foto: "",
     },
     {
-      nome: "Sapato bordado",
-      categoria: "Bebê & Infantil",
-      descricao: "Sapatinhos bordados à mão, perfeitos para completar o look do bebê.",
-      preco: "",
-      foto: "",
-    },
-    {
       nome: "Body bordado",
-      categoria: "Bebê & Infantil",
+      categoria: "Peças bordadas",
       descricao: "Bodies com bordado personalizado, lindos para ensaios, mesversário e presentes.",
       preco: "",
       foto: "",
     },
     {
-      nome: "Faixa de bebê",
-      categoria: "Bebê & Infantil",
-      descricao: "Faixas macias e delicadas, que não apertam e ficam lindas nas fotos.",
+      nome: "Sapato bordado",
+      categoria: "Peças bordadas",
+      descricao: "Sapatinhos bordados à mão, perfeitos para completar o look do bebê.",
       preco: "",
       foto: "",
     },
@@ -139,16 +176,16 @@ const SITE = {
 
     // ----- Noivas -----
     {
-      nome: "Porta-aliança",
+      nome: "Buquê de noiva",
       categoria: "Noivas",
-      descricao: "Porta-aliança artesanal para tornar a entrada das alianças ainda mais especial.",
+      descricao: "Buquê feito à mão, que dura para sempre como lembrança do grande dia.",
       preco: "",
       foto: "",
     },
     {
-      nome: "Buquê de noiva",
+      nome: "Porta-aliança",
       categoria: "Noivas",
-      descricao: "Buquê feito à mão, que dura para sempre como lembrança do grande dia.",
+      descricao: "Porta-aliança artesanal para tornar a entrada das alianças ainda mais especial.",
       preco: "",
       foto: "",
     },
@@ -173,7 +210,7 @@ const SITE = {
 
 
   // ===================================================================
-  // 3. DEPOIMENTOS
+  // 4. DEPOIMENTOS
   // ===================================================================
   //
   // Enquanto a lista estiver vazia, a seção "Depoimentos" fica escondida
@@ -199,7 +236,7 @@ const SITE = {
 
 
   // ===================================================================
-  // 4. TEXTOS DO SITE (na ordem em que aparecem)
+  // 5. TEXTOS DO SITE (na ordem em que aparecem)
   // ===================================================================
 
   // Frase que aparece no rodapé e na aba do navegador
@@ -208,21 +245,20 @@ const SITE = {
   // Faixa rosa fininha bem no topo do site
   faixaTopo: "Envio para todo o Brasil • Peças feitas à mão • Encomendas pelo WhatsApp",
 
-  // ----- Topo do site (a primeira coisa que aparece) -----
+  // ----- Topo da página principal -----
   topo: {
     linhaPequena: "Feito à mão • Com amor • Para você",
     titulo: "Delicadeza em cada ponto.",
     tituloDestaque: "Feito para você.",   // segunda linha, em itálico rosa
     subtitulo: "Laços, tiaras, peças bordadas e acessórios de noiva feitos à mão, com carinho e atenção a cada detalhe. Enviamos para todo o Brasil.",
     botaoWhatsapp: "Fazer minha encomenda",
-    botaoProdutos: "Ver produtos",
+    botaoProdutos: "Ver catálogo",
 
     // Foto do topo. Vazio ("") mostra o monograma AC da logo.
     // Para usar uma foto: "imagens/sobre/minha-foto.jpg"
     foto: "",
 
     // Os 3 selos com ícone embaixo dos botões.
-    // Ícones disponíveis: veja a lista no fim deste arquivo.
     selos: [
       { icone: "tesoura", texto: "Feito à mão" },
       { icone: "laco", texto: "Peças personalizadas" },
@@ -230,24 +266,21 @@ const SITE = {
     ],
   },
 
-  // ----- Categorias (os 4 círculos) -----
-  // O "nome" precisa ser igual à "categoria" usada nos produtos.
-  categorias: {
-    titulo: "Nossas *Criações*",
-    lista: [
-      { nome: "Bebê & Infantil", texto: "Laços, tiaras, bodies e roupinhas bordadas", icone: "laco" },
-      { nome: "Maternidade", texto: "Porta-maternidade para receber o bebê", icone: "porta" },
-      { nome: "Noivas", texto: "Buquê, porta-aliança e acessórios", icone: "aliancas" },
-      { nome: "Sob encomenda", texto: "Bordado livre do jeitinho que você imaginar", icone: "agulha" },
-    ],
-  },
-
-  // ----- Títulos da seção de produtos -----
+  // ----- Produtos na página principal (a faixa que passa para o lado) -----
   secaoProdutos: {
     titulo: "Feitos com *carinho*",
     subtitulo: "Cada peça é produzida à mão e pode ser personalizada com nome, cores e detalhes.",
     botao: "Encomendar",
-    semPreco: "Consulte valores",   // aparece quando o preço está vazio
+    semPreco: "Consulte valores",           // aparece quando o preço está vazio
+    botaoCatalogo: "Ver catálogo completo",
+  },
+
+  // ----- Página do catálogo -----
+  catalogo: {
+    linhaPequena: "Catálogo",
+    titulo: "Nosso *catálogo*",
+    subtitulo: "Toque numa aba ou arraste para o lado para ver cada categoria. Toque na peça para ver as fotos e os detalhes.",
+    abaTodos: "Todos",
   },
 
   // ----- Destaque Noivas -----
@@ -319,6 +352,6 @@ const SITE = {
 
 /* =====================================================================
    ÍCONES DISPONÍVEIS (para os campos "icone"):
-   "laco", "agulha", "tesoura", "caixa", "coracao", "porta",
-   "aliancas", "buque", "tiara", "sapato", "body", "estrela"
+   "laco", "tiara", "faixa", "body", "sapato", "porta", "aliancas",
+   "buque", "agulha", "tesoura", "caixa", "coracao", "estrela"
    ===================================================================== */

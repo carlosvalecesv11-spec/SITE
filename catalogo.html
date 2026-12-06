@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo | Ateliê Criativa</title>
+  <meta name="description" content="Catálogo do Ateliê Criativa: laços, tiaras, faixas de bebê, peças bordadas, porta-maternidade e acessórios de noiva feitos à mão. Envio para todo o Brasil.">
+  <meta name="theme-color" content="#D49CA2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Catálogo | Ateliê Criativa">
+  <meta property="og:description" content="Peças feitas à mão com envio para todo o Brasil. Encomendas pelo WhatsApp.">
+  <meta property="og:image" content="imagens/logo/logo-completa.jpg">
+  <meta property="og:locale" content="pt_BR">
+
+  <link rel="icon" type="image/png" href="imagens/logo/monograma-ac-pequeno.png">
+  <link rel="apple-touch-icon" href="imagens/logo/monograma-ac-pequeno.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-pagina="catalogo">
+
+  <!--
+    ATENÇÃO: não é preciso editar este arquivo.
+    Os produtos e as abas do catálogo ficam em dados/site.js
+  -->
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Faixa do topo -->
+  <div class="faixa-topo" data-texto="faixaTopo"></div>
+
+  <!-- Menu -->
+  <header class="cabecalho" id="cabecalho">
+    <div class="container cabecalho__linha">
+      <a class="marca" href="index.html" aria-label="Ateliê Criativa, voltar ao início">
+        <img class="marca__monograma" src="imagens/logo/monograma-ac.png" alt="" width="2212" height="1632">
+        <span class="marca__nome">Ateliê Criativa</span>
+      </a>
+
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <a href="index.html">Início</a>
+        <a href="catalogo.html" aria-current="page">Catálogo</a>
+        <div class="menu__categorias" id="menu-categorias"></div>
+        <a href="index.html#noivas">Noivas</a>
+        <a href="index.html#sobre">Sobre</a>
+        <a href="index.html#depoimentos" data-se-depoimentos>Depoimentos</a>
+        <a href="#contato">Contato</a>
+        <a class="botao botao--rosa menu__botao-celular" href="#" data-whatsapp="geral">Fazer encomenda</a>
+      </nav>
+
+      <a class="botao botao--rosa botao--pequeno cabecalho__botao" href="#" data-whatsapp="geral">Fazer encomenda</a>
+
+      <button class="menu-abrir" id="menu-abrir" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- Título do catálogo -->
+    <section class="catalogo-topo">
+      <div class="container">
+        <p class="linha-pequena" data-texto="catalogo.linhaPequena"></p>
+        <h1 class="titulo-secao" data-texto="catalogo.titulo"></h1>
+        <p class="subtitulo-secao" data-texto="catalogo.subtitulo"></p>
+      </div>
+    </section>
+
+    <!-- Abas (fica presa no topo ao rolar) -->
+    <div class="abas" id="abas">
+      <div class="container container--carrossel">
+        <div class="abas__lista" id="abas-lista" role="tablist" aria-label="Categorias do catálogo"></div>
+      </div>
+    </div>
+
+    <!-- Painéis: um por aba, arrastando para o lado -->
+    <section class="catalogo" aria-label="Produtos">
+      <div class="catalogo__paineis" id="catalogo-paineis"></div>
+    </section>
+
+    <!-- Chamada final / Contato -->
+    <section class="secao chamada" id="contato">
+      <div class="container">
+        <div class="chamada__caixa">
+          <h2 class="titulo-secao" data-texto="chamadaFinal.titulo"></h2>
+          <p data-texto="chamadaFinal.texto"></p>
+          <a class="botao botao--branco botao--icone" href="#" data-whatsapp="geral" data-botao-chamada></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="rodape">
+    <div class="container rodape__marca">
+      <img src="imagens/logo/monograma-ac-pequeno.png" alt="" width="600" height="442" loading="lazy">
+      <p class="rodape__nome">Ateliê Criativa</p>
+      <p class="rodape__slogan" data-texto="slogan"></p>
+      <p class="rodape__envio" data-texto="rodape.envio"></p>
+    </div>
+    <div class="rodape__faixa">
+      <div class="container rodape__faixa-linha">
+        <div class="rodape__redes" id="rodape-redes"></div>
+        <p class="rodape__copy" id="rodape-copy"></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão flutuante do WhatsApp -->
+  <a class="whatsapp-flutuante" href="#" data-whatsapp="geral" aria-label="Conversar no WhatsApp" target="_blank" rel="noopener"></a>
+
+  <!-- Guarda a linha de um possível erro de digitação em dados/site.js, para avisar na tela -->
+  <script>
+    window.addEventListener('error', function (e) {
+      if (e.filename && e.filename.indexOf('dados/site.js') !== -1) {
+        window.erroNoSiteJs = { linha: e.lineno, mensagem: e.message };
+      }
+    });
+  </script>
+
+  <!-- 1º o conteúdo, 2º o código que monta a página.
+       O número no fim do endereço faz o navegador sempre buscar a versão mais nova. -->
+  <script>
+    document.write('<script src="dados/site.js?v=' + Date.now() + '"><\/script>');
+    document.write('<script src="js/montar-site.js?v=' + Date.now() + '"><\/script>');
+  </script>
+</body>
+</html>

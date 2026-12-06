@@ -1,7 +1,12 @@
 # Como editar o site pelo celular
 
-Tudo o que aparece no site (produtos, fotos, preços, textos, WhatsApp, redes e depoimentos) fica num arquivo só: **`dados/site.js`**.
+Tudo o que aparece no site (produtos, fotos, preços, abas do catálogo, textos, WhatsApp, redes e depoimentos) fica num arquivo só: **`dados/site.js`**.
 Você não precisa mexer em mais nada.
+
+O site tem duas páginas, e as duas leem esse mesmo arquivo:
+
+- **Página principal** (`index.html`): o topo, as categorias e os produtos numa faixa que passa para o lado.
+- **Catálogo** (`catalogo.html`): todos os produtos separados em **abas** (Laços, Tiaras...). Tocando numa peça, abre a ficha dela com as fotos.
 
 > **Use o navegador do celular** (Chrome ou Safari) entrando em **github.com** com a sua conta.
 > O aplicativo do GitHub não deixa editar arquivos.
@@ -39,9 +44,10 @@ Fotos da seção "Sobre" vão na pasta `imagens/sobre`, e prints de depoimentos 
 O arquivo é dividido em partes, com títulos explicando cada uma:
 
 1. Contato e redes sociais
-2. Produtos
-3. Depoimentos
-4. Textos do site
+2. Categorias (as abas do catálogo)
+3. Produtos
+4. Depoimentos
+5. Textos do site
 
 As linhas que começam com `//` são explicações. Pode ler à vontade; o site ignora essas linhas.
 
@@ -54,7 +60,7 @@ Cada produto é um bloco assim:
 ```js
     {
       nome: "Laços",
-      categoria: "Bebê & Infantil",
+      categoria: "Laços",
       descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
       preco: "",
       foto: "",
@@ -66,7 +72,7 @@ Para colocar **preço** e **foto**, escreva **entre as aspas**:
 ```js
     {
       nome: "Laços",
-      categoria: "Bebê & Infantil",
+      categoria: "Laços",
       descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
       preco: "R$ 35,00",
       foto: "imagens/produtos/laco-rosa.jpg",
@@ -76,6 +82,16 @@ Para colocar **preço** e **foto**, escreva **entre as aspas**:
 - **`preco`**: vazio (`""`) mostra **"Consulte valores"**. Preenchido mostra o preço. Pode escrever também `"A partir de R$ 35,00"`.
 - **`foto`**: vazio (`""`) mostra o bloco rosa-claro. Para mostrar a foto, escreva `imagens/produtos/` + o nome da foto que você anotou no passo 1.
 - Se a foto não aparecer, quase sempre é o nome escrito diferente (maiúscula, minúscula ou `.jpg` / `.jpeg` / `.png`). Confira na pasta.
+
+### Várias fotos no mesmo produto
+
+Na ficha do produto, as fotos passam para o lado. Para colocar mais de uma, escreva as fotos **entre colchetes `[ ]`**, separadas por vírgula:
+
+```js
+      foto: ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg", "imagens/produtos/tiara-3.jpg"],
+```
+
+A primeira foto da lista é a que aparece no card. O card mostra um numerozinho com a quantidade de fotos.
 
 ---
 
@@ -88,14 +104,27 @@ Para colocar **preço** e **foto**, escreva **entre as aspas**:
 3. Cole logo **abaixo** de outro produto (depois do `},` dele).
 4. Troque o nome, a descrição, o preço e a foto.
 
-A `categoria` precisa ser **uma destas quatro**, escrita igual:
-`"Bebê & Infantil"`, `"Maternidade"`, `"Noivas"` ou `"Sob encomenda"`.
+A `categoria` diz **em qual aba** o produto aparece. Use o nome de uma das categorias da parte 2, escrito igual:
+`"Laços"`, `"Tiaras"`, `"Faixas de bebê"`, `"Peças bordadas"`, `"Maternidade"`, `"Noivas"` ou `"Sob encomenda"`.
 
 O botão **Encomendar** já usa o nome do produto na mensagem do WhatsApp, sozinho.
 
 **Remover:** apague o bloco inteiro do produto, do `{` até o `},`.
 
 **Mudar a ordem:** recorte o bloco inteiro e cole em outro lugar da lista. A ordem do arquivo é a ordem do site.
+
+### Abas do catálogo (categorias)
+
+As abas ficam na parte **2. CATEGORIAS**. Cada linha é uma aba (e um círculo na página principal):
+
+```js
+      { nome: "Tiaras", texto: "Para o dia a dia ou ocasiões especiais", icone: "tiara" },
+```
+
+- **Criar uma aba nova:** copie uma linha, cole embaixo e mude o `nome`, o `texto` e o `icone` (a lista de ícones está no fim do arquivo). Depois, use esse mesmo nome na `categoria` dos produtos.
+- **Atalho:** se você escrever num produto uma `categoria` que ainda não existe, o site cria a aba sozinho.
+- A aba só aparece se tiver **pelo menos 1 produto**.
+- A ordem das linhas é a ordem das abas.
 
 ---
 
@@ -104,7 +133,7 @@ O botão **Encomendar** já usa o nome do produto na mensagem do WhatsApp, sozin
 Logo no começo do arquivo, na parte **1. CONTATO E REDES SOCIAIS**:
 
 ```js
-    whatsapp: "5500000000000",
+    whatsapp: "5598970257225",
 ```
 
 Troque pelo número real, **só com números**: 55 (Brasil) + DDD + número.
@@ -123,7 +152,7 @@ Nessa mesma parte você troca o **Instagram** e o **TikTok** (escreva só o nome
 
 ## 6. Adicionar um depoimento
 
-Na parte **3. DEPOIMENTOS**, a lista começa vazia:
+Na parte **4. DEPOIMENTOS**, a lista começa vazia:
 
 ```js
   depoimentos: [
@@ -145,7 +174,7 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 - Para ter mais de um, cole outro bloco logo abaixo do primeiro.
 - Se quiser mostrar o **print da conversa**, envie o print para `imagens/depoimentos` e escreva em `foto`: `"imagens/depoimentos/nome-do-print.jpg"`. Pode deixar o `texto` vazio nesse caso.
-- A seção **Depoimentos** (e o link dela no menu) só aparece quando tiver pelo menos 1 depoimento.
+- A seção **Depoimentos** (e o link dela no menu) só aparece quando tiver pelo menos 1 depoimento. Com mais de um, eles passam para o lado.
 - Use só depoimentos reais, com autorização da cliente.
 
 ---
@@ -193,10 +222,12 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 |---|---|
 | Número do WhatsApp, Instagram, TikTok | Parte 1: `contato` |
 | Mensagens que já vêm escritas no WhatsApp | Parte 1: `mensagensWhatsapp` |
-| Produtos, fotos e preços | Parte 2: `produtos` |
-| Depoimentos | Parte 3: `depoimentos` |
-| Faixa rosa do topo | Parte 4: `faixaTopo` |
-| Título e texto do topo, foto do topo | Parte 4: `topo` |
-| Texto e foto da seção Sobre | Parte 4: `sobre` |
-| Seção das noivas | Parte 4: `noivas` |
-| Slogan do rodapé | Parte 4: `slogan` |
+| Abas do catálogo e círculos das categorias | Parte 2: `categorias` |
+| Produtos, fotos e preços | Parte 3: `produtos` |
+| Depoimentos | Parte 4: `depoimentos` |
+| Faixa rosa do topo | Parte 5: `faixaTopo` |
+| Título e texto do topo, foto do topo | Parte 5: `topo` |
+| Títulos da página do catálogo | Parte 5: `catalogo` |
+| Texto e foto da seção Sobre | Parte 5: `sobre` |
+| Seção das noivas | Parte 5: `noivas` |
+| Slogan do rodapé | Parte 5: `slogan` |
