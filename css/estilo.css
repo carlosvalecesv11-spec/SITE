@@ -391,13 +391,23 @@ section[id] { scroll-margin-top: var(--altura-menu); }
 .hero__monograma { width: 78%; height: auto; }
 .hero__foto,
 .hero__arco--foto .reserva { width: 100%; height: 100%; object-fit: cover; }
-/* Com foto: mostra a foto inteira, sem cortar no formato de arco */
-.hero__arco--foto { aspect-ratio: auto; border-radius: 18px; }
-.hero__arco--foto::after { display: none; }
+/* Com foto: fica no arco, com a foto um pouco menor (como se estivesse
+   mais longe) e as bordas se misturando com o fundo do arco */
+.hero__arco--foto { background: linear-gradient(175deg, #EFE3D6 0%, #E2D0BE 100%); }
+.hero__arco--foto .hero__foto {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 86%;
+  height: auto;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%);
+  mask-composite: intersect;
+}
+.hero__arco--foto::after { z-index: 1; }
 .hero__visual--foto .hero__borboleta { display: none; }
-.hero__arco--foto { padding: 16px; }
-.hero__arco--foto .hero__foto { height: auto; display: block; border-radius: 12px; }
-.hero__arco--foto .reserva { aspect-ratio: 4 / 5; }
 
 .hero__borboleta {
   position: absolute;
