@@ -165,11 +165,11 @@ const SITE = {
       foto: "",
     },
     {
-      nome: "Sapato bordado",
+      nome: "Sapato personalizado",
       categoria: "Peças bordadas",
-      descricao: "Sapatinhos bordados à mão, perfeitos para completar o look do bebê.",
-      preco: "",
-      foto: "",
+      descricao: "Sapatinhos bordados à mão, perfeitos para completar o look da sua princesa",
+      preco: "149. 90",
+      foto: ["imagens/produtos/sapato-personalizado-20261206-190852-1.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-2.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-3.jpg"],
     },
 
     // ----- Maternidade -----
