@@ -173,6 +173,7 @@
   border: 2px solid transparent;
 }
 .foto--capa { border-color: var(--rosa); }
+.foto--carregando { display: flex; align-items: center; justify-content: center; }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
 .foto__botao {
   position: absolute;

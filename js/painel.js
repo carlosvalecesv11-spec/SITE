@@ -48,7 +48,7 @@
     site: null,       // o SITE lido do arquivo
     produtos: [],
     editando: -1,     // posição do produto aberto (-1 = novo)
-    fotos: [],        // fotos do produto aberto: { caminho } ou { arquivo, previa }
+    fotos: [],        // fotos do produto aberto: { caminho } ou foto nova { blob, ext, previa }
     previas: {}       // fotos enviadas agora: caminho -> prévia local
   };
 
@@ -270,9 +270,47 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return new Promise(function (resolver) { canvas.toBlob(resolver, 'image/jpeg', CONFIG.qualidadeFoto); });
-    }).catch(function () {
-      throw Erro('Não consegui abrir a foto "' + arquivo.name + '". Se for do iPhone (formato HEIC), mude em Ajustes → Câmera → Formatos → Mais Compatível, ou mande um print da foto.', 0);
+      return new Promise(function (resolver, rejeitar) {
+        canvas.toBlob(function (blob) { if (blob) resolver(blob); else rejeitar(new Error('sem imagem')); }, 'image/jpeg', CONFIG.qualidadeFoto);
+      });
+    });
+  }
+
+  var FOTO_HEIC = 'Essa foto está no formato HEIC, que o navegador não consegue abrir.\n\n' +
+    'Para resolver, escolha um jeito:\n' +
+    '• Tire um print da foto e envie o print\n' +
+    '• Samsung: Câmera → Configurações (engrenagem) → Formatos → desligue "Fotos de alta eficiência"\n' +
+    '• iPhone: Ajustes → Câmera → Formatos → Mais Compatível';
+  var FOTO_NAO_ABRE = 'Não consegui abrir essa foto.\n\nTente tirar um print dela e enviar o print, ou escolha outra foto.';
+  var FOTO_NAO_LEU = 'Não consegui ler essa foto. Toque em "+ Adicionar fotos" e escolha ela de novo.';
+
+  // Descobre o formato pelos primeiros bytes do arquivo
+  function formatoDe(bytes) {
+    var b = new Uint8Array(bytes.slice(0, 16));
+    function texto(ini, fim) { return String.fromCharCode.apply(null, b.subarray(ini, fim)); }
+    if (b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return { ext: 'jpg', tipo: 'image/jpeg' };
+    if (b[0] === 0x89 && texto(1, 4) === 'PNG') return { ext: 'png', tipo: 'image/png' };
+    if (texto(0, 4) === 'RIFF' && texto(8, 12) === 'WEBP') return { ext: 'webp', tipo: 'image/webp' };
+    if (texto(0, 4) === 'GIF8') return { ext: 'gif', tipo: 'image/gif' };
+    if (texto(4, 8) === 'ftyp') return { ext: 'heic', tipo: 'image/heic' };
+    return { ext: '', tipo: '' };
+  }
+
+  // Lê a foto NA HORA em que ela é escolhida (no Android, se o navegador
+  // vai para segundo plano, a foto escolhida fica indisponível depois).
+  // Diminui o tamanho; se não der, usa a foto original.
+  function prepararFoto(arquivo) {
+    var ler = arquivo.arrayBuffer ? arquivo.arrayBuffer() : new Response(arquivo).arrayBuffer();
+    return ler.catch(function () { throw Erro(FOTO_NAO_LEU, 0); }).then(function (bytes) {
+      var formato = formatoDe(bytes);
+      var copia = new Blob([bytes], { type: formato.tipo || arquivo.type || 'image/jpeg' });
+      return comprimir(copia).then(function (blob) {
+        return { blob: blob, ext: 'jpg' };
+      }, function () {
+        if (formato.ext === 'heic') throw Erro(FOTO_HEIC, 0);
+        if (formato.ext && bytes.byteLength <= 10 * 1024 * 1024) return { blob: copia, ext: formato.ext };
+        throw Erro(FOTO_NAO_ABRE, 0);
+      });
     });
   }
 
@@ -460,11 +498,12 @@
 
   function desenharFotos() {
     $('fotos').innerHTML = estado.fotos.map(function (f, i) {
+      if (f.carregando) return '<li class="foto foto--carregando"><span class="aviso__roda"></span></li>';
       var img = f.previa ? '<img src="' + f.previa + '" alt="">' : imagemDe(f.caminho, '');
       return '<li class="foto' + (i === 0 ? ' foto--capa' : '') + '">' + img +
         '<button type="button" class="foto__botao foto__botao--capa" data-capa="' + i + '" aria-label="Usar como foto principal">★</button>' +
         '<button type="button" class="foto__botao foto__botao--tirar" data-tirar="' + i + '" aria-label="Tirar esta foto">✕</button>' +
-        (f.arquivo ? '<span class="foto__selo">nova</span>' : '') + '</li>';
+        (f.blob ? '<span class="foto__selo">nova</span>' : '') + '</li>';
     }).join('');
   }
 
@@ -482,10 +521,24 @@
   });
 
   $('campo-fotos').addEventListener('change', function () {
-    Array.prototype.forEach.call(this.files, function (arquivo) {
-      estado.fotos.push({ arquivo: arquivo, previa: URL.createObjectURL(arquivo) });
-    });
+    var arquivos = Array.prototype.slice.call(this.files);
     this.value = '';
+    arquivos.forEach(function (arquivo) {
+      var f = { carregando: true };
+      estado.fotos.push(f);
+      f.pronta = prepararFoto(arquivo).then(function (r) {
+        f.blob = r.blob;
+        f.ext = r.ext;
+        f.previa = URL.createObjectURL(r.blob);
+        f.carregando = false;
+        desenharFotos();
+      }, function (erro) {
+        var i = estado.fotos.indexOf(f);
+        if (i !== -1) estado.fotos.splice(i, 1);
+        desenharFotos();
+        aviso(erro.message);
+      });
+    });
     desenharFotos();
   });
 
@@ -554,15 +607,20 @@
     var base = apelido(nome) || 'produto';
     var marca = carimbo();
     var fotosNovas = [];
-    var corrente = Promise.resolve();
-    estado.fotos.forEach(function (f, i) {
-      if (!f.arquivo) return;
-      corrente = corrente.then(function () { return comprimir(f.arquivo); }).then(function (blob) {
-        f.caminho = CONFIG.pastaFotos + '/' + base + '-' + marca + '-' + (i + 1) + '.jpg';
-        return blobParaBase64(blob).then(function (b64) {
-          fotosNovas.push({ caminho: f.caminho, base64: b64, previa: f.previa });
+    // espera as fotos que ainda estão sendo preparadas
+    var corrente = Promise.all(estado.fotos.map(function (f) { return f.pronta; }));
+    corrente = corrente.then(function () {
+      var tarefas = Promise.resolve();
+      estado.fotos.forEach(function (f, i) {
+        if (!f.blob) return;
+        tarefas = tarefas.then(function () {
+          f.caminho = CONFIG.pastaFotos + '/' + base + '-' + marca + '-' + (i + 1) + '.' + f.ext;
+          return blobParaBase64(f.blob).then(function (b64) {
+            fotosNovas.push({ caminho: f.caminho, base64: b64, previa: f.previa });
+          });
         });
       });
+      return tarefas;
     });
 
     corrente.then(function () {
