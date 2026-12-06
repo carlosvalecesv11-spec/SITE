@@ -120,7 +120,34 @@ Todos os textos prontos estão em **`conteudo/textos.md`**.
 - Imagens otimizadas (WebP ou JPG comprimido) e com texto alternativo (`alt`).
 - Enquanto as fotos não chegam, usar blocos rosa-claro com ícone no lugar das imagens.
 
-## 6. Pendências (a cliente vai mandar)
+## 6. O site TEM que ser fácil de editar (obrigatório)
+
+A cliente vai editar o site sozinha, pelo celular, direto no GitHub, sem saber programar. Ela vai adicionar fotos, preços e produtos e trocar textos. Por isso:
+
+- **Todo o conteúdo que muda fica num arquivo só: `dados/site.js`.** O HTML só lê esse arquivo e monta a página. Ninguém precisa mexer no HTML nem no CSS para trocar conteúdo.
+- Em `dados/site.js` ficam:
+  - número do WhatsApp, Instagram e TikTok
+  - slogan e textos principais (topo, sobre, chamada final)
+  - **lista de produtos**: cada produto com `nome`, `categoria`, `descricao`, `preco` e `foto`
+  - lista de depoimentos (vazia por enquanto; a seção só aparece quando tiver pelo menos 1)
+- Regras dos produtos:
+  - `preco` vazio (`""`) → o card mostra "Consulte valores". Preço preenchido (ex.: `"R$ 35,00"`) → o card mostra o preço.
+  - `foto` vazia → o card mostra o bloco rosa-claro. Foto preenchida (ex.: `"imagens/produtos/laco-rosa.jpg"`) → mostra a foto.
+  - Para adicionar um produto novo, basta copiar um bloco existente e mudar os dados. Para remover, apagar o bloco.
+  - O botão "Encomendar" usa o nome do produto automaticamente na mensagem do WhatsApp.
+- O arquivo `dados/site.js` deve ter **comentários em português** explicando cada parte, com um exemplo de produto com preço e foto.
+- Criar o arquivo **`COMO-EDITAR.md`** com um passo a passo simples, pensado para o celular:
+  1. Como enviar uma foto nova para `imagens/produtos/`
+  2. Como abrir `dados/site.js` e tocar no lápis para editar
+  3. Como colocar a foto e o preço num produto
+  4. Como adicionar e remover um produto
+  5. Como trocar o número do WhatsApp
+  6. Como adicionar um depoimento
+  7. Como salvar ("Commit changes") e quanto tempo demora para aparecer no site
+  8. Cuidados: não apagar aspas, vírgulas e chaves; o que fazer se o site quebrar (voltar a versão anterior pelo histórico)
+- Nada de banco de dados, painel com senha ou servidor: tudo tem que funcionar no GitHub Pages.
+
+## 7. Pendências (a cliente vai mandar)
 
 - [x] Logo → `imagens/logo/` (recebida)
 - [ ] Fotos dos produtos → `imagens/produtos/`

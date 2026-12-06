@@ -10,6 +10,8 @@ Antes de construir ou alterar o site, leia:
 
 Regras:
 
+- **O site precisa ser editável pela cliente, que não programa.** Todo o conteúdo (produtos com foto e preço, textos, WhatsApp, redes, depoimentos) fica em `dados/site.js`, com comentários em português, e o HTML só lê esse arquivo. Crie também o `COMO-EDITAR.md` com o passo a passo. Detalhes na seção 6 do BRIEFING.md.
+
 - Site estático (`index.html` na raiz + CSS/JS), pronto para o GitHub Pages.
 - Mobile em primeiro lugar.
 - Escreva tudo em português do Brasil.
