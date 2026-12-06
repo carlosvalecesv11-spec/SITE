@@ -51,17 +51,30 @@ Sugestão de agrupamento em categorias no site:
 
 Variações úteis: rosa claro de fundo de seção `#F3E3E3`, rosa escuro para hover `#BF838A`.
 
+### Logo oficial (já enviada pela cliente)
+
+| Arquivo | O que é | Onde usar |
+|---|---|---|
+| `imagens/logo/monograma-ac.png` | Monograma "AC" dourado com laço, rosas e folhas, **fundo transparente** | Canto do menu (ao lado do nome), favicon, rodapé |
+| `imagens/logo/monograma-ac-pequeno.png` | O mesmo, em tamanho menor (600 px) | Menu e favicon, para carregar mais rápido |
+| `imagens/logo/logo-completa.jpg` | Logo completa: monograma + "Ateliê Criativa" em dourado cursivo + borboleta azul, com fundo texturizado | Seção Sobre, compartilhamento em redes (og:image) |
+| `imagens/logo/monograma-ac.jpg` | Monograma original com fundo branco | Arquivo original, só de backup |
+
+No menu: monograma pequeno + "Ateliê Criativa" escrito ao lado em dourado, fonte cursiva parecida com a da logo (Great Vibes ou Alex Brush).
+
+A logo tem uma **borboleta azul-turquesa** (`#3FB6D9`). Ela pode aparecer como detalhe pequeno e raro (ex.: um ícone decorativo), mas a cor principal do site continua sendo o rosa.
+
 ### Estilo
 
 - Claro, limpo, delicado e elegante, com bastante espaço em branco.
-- O **nome "Ateliê Criativa" em dourado**, com fonte cursiva/caligráfica.
+- O **nome "Ateliê Criativa" em dourado**, com fonte cursiva/caligráfica, combinando com a logo.
 - Títulos em fonte serifada elegante, com uma palavra destacada em itálico rosa (como na referência: "Our *Signature* Treatments").
 - Textos corridos e menus em fonte sem serifa fina, menus em caixa alta com espaçamento entre letras.
 - Ícones de traço fino dentro de círculos, em rosa.
 
 Fontes sugeridas (Google Fonts):
 
-- Nome/logo em texto: **Great Vibes** ou **Parisienne** (até a logo oficial chegar)
+- Nome em texto (ao lado do monograma): **Great Vibes** ou **Alex Brush**
 - Títulos: **Cormorant Garamond** ou **Playfair Display**
 - Textos e menus: **Montserrat** ou **Lato**
 
@@ -109,7 +122,7 @@ Todos os textos prontos estão em **`conteudo/textos.md`**.
 
 ## 6. Pendências (a cliente vai mandar)
 
-- [ ] Logo → `imagens/logo/`
+- [x] Logo → `imagens/logo/` (recebida)
 - [ ] Fotos dos produtos → `imagens/produtos/`
 - [ ] Foto para a seção Sobre → `imagens/sobre/`
 - [ ] Depoimentos de clientes → `imagens/depoimentos/` (prints) ou texto
