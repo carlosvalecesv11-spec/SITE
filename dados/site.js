@@ -414,7 +414,7 @@ const SITE = {
   // de estimativa lá embaixo (porRegiao / porEstado).
 
   frete: {
-    // CEP de onde os pedidos saem (São Paulo). CONFIRA se está certo!
+    // CEP de onde os pedidos saem (São Paulo).
     cepDeSaida: "02554-000",
 
     // Endereço do cálculo na Cloudflare (passo a passo no COMO-EDITAR.md,
