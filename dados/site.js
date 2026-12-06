@@ -135,11 +135,11 @@ const SITE = {
 
     // ----- Faixas de bebê -----
     {
-      nome: "Faixa de bebê",
+      nome: "Kit faixa de bebê",
       categoria: "Faixas de bebê",
-      descricao: "Faixas macias e delicadas, que não apertam e ficam lindas nas fotos.",
-      preco: "",
-      foto: "",
+      descricao: "Personalize seu kit escolhendo as 5 cores de sua preferência, entre as opções disponíveis.",
+      preco: "R$ 49,90",
+      foto: "imagens/produtos/kit-faixa-de-bebe-20261206-191113-1.jpg",
     },
 
     // ----- Peças bordadas -----
