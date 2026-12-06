@@ -248,7 +248,7 @@ const SITE = {
   // ----- Topo da página principal -----
   topo: {
     linhaPequena: "Feito à mão • Com amor • Para você",
-    titulo: "Delicadeza em cada ponto.",
+    titulo: "Delicadeza em cada detalhe.",
     tituloDestaque: "Feito para você.",   // segunda linha, em itálico rosa
     subtitulo: "Laços, tiaras, peças bordadas e acessórios de noiva feitos à mão, com carinho e atenção a cada detalhe. Enviamos para todo o Brasil.",
     botaoWhatsapp: "Fazer minha encomenda",

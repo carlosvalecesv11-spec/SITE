@@ -33,7 +33,7 @@ Linha pequena acima do título (dourado, caixa alta):
 > FEITO À MÃO • COM AMOR • PARA VOCÊ
 
 Título (2 linhas):
-> Delicadeza em cada ponto.
+> Delicadeza em cada detalhe.
 > *Feito para você.* ← em itálico rosa
 
 Subtítulo:
