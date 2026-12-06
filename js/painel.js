@@ -32,6 +32,15 @@
   var API = 'https://api.github.com/repos/' + CONFIG.dono + '/' + CONFIG.repositorio;
   var CHAVE_GUARDADA = 'atelie-painel-chave';
 
+  var SEM_PERMISSAO = 'Sua chave consegue ver o site, mas não tem permissão para SALVAR.\n\n' +
+    'Para arrumar (não precisa criar outra chave):\n' +
+    '1. Abra github.com/settings/personal-access-tokens\n' +
+    '2. Toque na chave "Painel do site" e depois em Edit\n' +
+    '3. Em Repository access, escolha "Only select repositories" e marque SITE\n' +
+    '4. Em Repository permissions, ache "Contents" e escolha "Read and write"\n' +
+    '5. Toque em Update no fim da página\n\n' +
+    'Depois volte aqui e toque em Entrar de novo.';
+
   var estado = {
     chave: '',
     texto: '',        // conteúdo atual de dados/site.js
@@ -112,8 +121,8 @@
     }).then(function (resposta) {
       if (resposta.ok) return resposta.status === 204 ? null : resposta.json();
       var s = resposta.status;
-      if (s === 401) throw Erro('A chave de acesso não funcionou (pode ter expirado ou sido copiada errada). Toque em "Sair" e entre com uma chave nova.', s);
-      if (s === 403 || s === 404) throw Erro('A chave não tem permissão para salvar no site. Ao criar a chave, escolha o repositório SITE e a permissão "Contents: Read and write".', s);
+      if (s === 401) throw Erro('A chave de acesso não funcionou: pode ter vencido ou sido copiada pela metade. Confira a chave ou crie uma nova.', s);
+      if (s === 403 || s === 404) throw Erro(SEM_PERMISSAO, s);
       if (s === 409 || s === 422) throw Erro('O site mudou enquanto você editava. Vou recarregar os produtos: confira e salve de novo.', s);
       throw Erro('O GitHub respondeu com um erro (' + s + '). Tente de novo daqui a pouco.', s);
     });
@@ -348,13 +357,21 @@
     });
   }
 
+  // Confere se a chave pode salvar (cria um "rascunho" vazio no GitHub, que não muda nada no site)
+  function conferirPermissao() {
+    return api('/git/blobs', 'POST', { content: 'teste de permissão do painel', encoding: 'utf-8' });
+  }
+
   function entrar(chave) {
     estado.chave = chave;
     return carregar().then(function () {
       localStorage.setItem(CHAVE_GUARDADA, chave);
+      return conferirPermissao();
     }).catch(function (e) {
       mostrarTela('tela-entrar');
-      if (e.status === 401 || e.status === 403 || e.status === 404) localStorage.removeItem(CHAVE_GUARDADA);
+      // Chave errada ou vencida: esquece. Sem permissão: guarda, para tentar de novo depois de arrumar.
+      if (e.status === 401) localStorage.removeItem(CHAVE_GUARDADA);
+      else if (e.status === 403 || e.status === 404) $('campo-chave').value = chave;
       aviso(e.message);
     });
   }
