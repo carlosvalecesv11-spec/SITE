@@ -215,9 +215,11 @@
     if (quantas > 1) linhas.push('      quantasCores: ' + quantas + ',');
     var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
     linhas.push('      personalizavel: ' + (personalizavel ? 'true' : 'false') + ',');
+    var peso = parseInt(p.peso, 10);
+    if (peso > 0) linhas.push('      peso: ' + peso + ',');
     // Campos extras que alguém tenha colocado à mão são mantidos
     Object.keys(p).forEach(function (chave) {
-      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel'].indexOf(chave) !== -1) return;
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel', 'peso'].indexOf(chave) !== -1) return;
       if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
       linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
     });
@@ -492,6 +494,7 @@
     $('campo-cores').value = (Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(','))
       .map(function (c) { return String(c || '').trim(); }).filter(Boolean).join(', ');
     $('campo-quantas').value = parseInt(p.quantasCores, 10) > 1 ? parseInt(p.quantasCores, 10) : 1;
+    $('campo-peso').value = parseInt(p.peso, 10) > 0 ? parseInt(p.peso, 10) : '';
     $('campo-personalizavel').checked = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
 
     var lista = categorias();
@@ -618,6 +621,8 @@
     var quantas = parseInt($('campo-quantas').value, 10);
     if (quantas > 1) produto.quantasCores = quantas; else delete produto.quantasCores;
     produto.personalizavel = $('campo-personalizavel').checked;
+    var peso = parseInt($('campo-peso').value, 10);
+    if (peso > 0) produto.peso = peso; else delete produto.peso;
 
     aviso('Preparando as fotos…', { carregando: true });
     var base = apelido(nome) || 'produto';

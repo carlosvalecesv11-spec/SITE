@@ -678,6 +678,36 @@
     return { valor: preco ? preco.valor : null };
   }
 
+  // Frete calculado de verdade (Melhor Envio, pela Cloudflare)
+  var CALCULO_FRETE = String(pegar('frete.enderecoCalculo', '') || '').trim();
+  var calculoFrete = { chave: '', estado: '' }; // carregando | erro
+
+  function soDigitos(t) { return String(t || '').replace(/\D/g, ''); }
+
+  function nomeDoFrete(o) { return o.servico + (o.empresa && o.empresa !== o.servico ? ' (' + o.empresa + ')' : ''); }
+  function idDoFrete(o) { return o.empresa + '|' + o.servico; }
+  function prazoDoFrete(o) { return o.dias ? 'até ' + o.dias + (o.dias > 1 ? ' dias úteis' : ' dia útil') : ''; }
+
+  // Peso e medidas de cada item (do produto ou o pacote padrão)
+  function itensParaFrete(linhas) {
+    var padrao = pegar('frete.pacotePadrao', {});
+    return linhas.map(function (l) {
+      var p = l.produto || {};
+      return {
+        peso: Number(p.peso) || Number(padrao.peso) || 300,
+        altura: Number(p.altura) || Number(padrao.altura) || 6,
+        largura: Number(p.largura) || Number(padrao.largura) || 15,
+        comprimento: Number(p.comprimento) || Number(padrao.comprimento) || 20,
+        valor: l.preco ? l.preco.valor : 0,
+        quantidade: l.item.qtd
+      };
+    });
+  }
+
+  function chaveDoFrete(cep, linhas) {
+    return soDigitos(cep) + ':' + linhas.map(function (l) { return l.item.nome + 'x' + l.item.qtd; }).join(',');
+  }
+
   function resumo() {
     var itens = Sacola.itens();
     var subtotal = 0, completo = true, aPartir = false;
@@ -688,7 +718,23 @@
       return { item: item, produto: p, preco: preco };
     });
     var entrega = Sacola.entrega();
-    var frete = freteEstimado(entrega.uf, subtotal, completo && !aPartir);
+    var frete;
+    if (CALCULO_FRETE) {
+      var chave = chaveDoFrete(entrega.cep, linhas);
+      var opcoes = entrega.cotacao && entrega.cotacao.chave === chave ? entrega.cotacao.opcoes || [] : null;
+      var limite = lerPreco(pegar('frete.gratisAcimaDe'));
+      var gratis = !!(limite && completo && !aPartir && subtotal >= limite.valor);
+      frete = { valor: null, calculado: true, chave: chave, opcoes: opcoes, gratisNaPrimeira: gratis };
+      if (opcoes && opcoes.length) {
+        var escolhida = opcoes.filter(function (o) { return idDoFrete(o) === entrega.escolha; })[0] || opcoes[0];
+        var primeira = escolhida === opcoes[0];
+        frete.opcao = escolhida;
+        frete.gratis = gratis && primeira;
+        frete.valor = frete.gratis ? 0 : escolhida.valor;
+      }
+    } else {
+      frete = freteEstimado(entrega.uf, subtotal, completo && !aPartir);
+    }
     return { linhas: linhas, subtotal: subtotal, completo: completo, aPartir: aPartir, entrega: entrega, frete: frete };
   }
 
@@ -707,10 +753,17 @@
     });
     if (r.subtotal > 0) partes.push('*Subtotal:* ' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal) + (r.completo ? '' : ' + itens a consultar'));
     if (r.entrega.cep) partes.push('*Entrega:* CEP ' + r.entrega.cep + (r.entrega.cidade ? ', ' + r.entrega.cidade + '/' + r.entrega.uf : ''));
-    partes.push('*Frete:* ' + (r.frete.gratis ? 'grátis' : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' (estimado)' : 'a calcular'));
-    if (r.subtotal > 0 && r.completo && r.frete.valor !== null) partes.push('*Total estimado:* ' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal + r.frete.valor));
+    if (r.frete.opcao) {
+      partes.push('*Frete:* ' + nomeDoFrete(r.frete.opcao) + ' - ' + (r.frete.gratis ? 'grátis' : dinheiro(r.frete.valor)) +
+        (r.frete.opcao.dias ? ' - ' + prazoDoFrete(r.frete.opcao) : ''));
+    } else {
+      partes.push('*Frete:* ' + (r.frete.gratis ? 'grátis' : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' (estimado)' : 'a calcular'));
+    }
+    if (r.subtotal > 0 && r.completo && r.frete.valor !== null) {
+      partes.push('*Total' + (r.frete.calculado && !r.aPartir ? ':* ' : ' estimado:* ') + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal + r.frete.valor));
+    }
     if (r.entrega.nome) partes.push('*Nome:* ' + r.entrega.nome);
-    partes.push('', pegar('mensagensWhatsapp.pedidoFim', 'Pode confirmar as cores, o prazo e o valor do frete?'));
+    partes.push('', pegar('mensagensWhatsapp.pedidoFim', 'Pode confirmar o pedido, as cores e o prazo?'));
     return partes.join('\n');
   }
 
@@ -975,11 +1028,48 @@
           '</div></li>';
       }).join('');
 
-      var freteTexto = !entrega.uf ? 'Informe o CEP'
-        : r.frete.gratis ? 'Grátis'
-        : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' <small>(estimado)</small>'
-        : 'A calcular no WhatsApp';
+      var cepCompleto = soDigitos(entrega.cep).length === 8;
+      var carregando = r.frete.calculado && cepCompleto && !r.frete.opcoes && calculoFrete.chave === r.frete.chave && calculoFrete.estado !== 'erro';
+      var erroFrete = r.frete.calculado && cepCompleto && !r.frete.opcao && calculoFrete.chave === r.frete.chave && calculoFrete.estado === 'erro';
+      var freteTexto;
+      if (r.frete.calculado) {
+        freteTexto = !cepCompleto ? 'Informe o CEP'
+          : r.frete.opcao ? (r.frete.gratis ? 'Grátis' : dinheiro(r.frete.valor))
+          : erroFrete ? 'A combinar no WhatsApp'
+          : 'Calculando…';
+      } else {
+        freteTexto = !entrega.uf ? 'Informe o CEP'
+          : r.frete.gratis ? 'Grátis'
+          : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' <small>(estimado)</small>'
+          : 'A calcular no WhatsApp';
+      }
       var mostraTotal = r.subtotal > 0 && r.completo && r.frete.valor !== null;
+      var rotuloTotal = r.frete.calculado && !r.aPartir ? 'Total' : 'Total estimado';
+
+      // Opções de frete para a cliente escolher
+      var opcoesFrete = '';
+      if (r.frete.calculado && cepCompleto) {
+        if (r.frete.opcoes && r.frete.opcoes.length) {
+          opcoesFrete = '<fieldset class="frete"><legend class="opcoes__rotulo">' + icone('caixa') + 'Escolha o frete</legend>' +
+            r.frete.opcoes.map(function (o, n) {
+              var marcada = o === r.frete.opcao;
+              var gratisAqui = n === 0 && r.frete.gratisNaPrimeira;
+              return '<label class="frete__opcao' + (marcada ? ' frete__opcao--marcada' : '') + '">' +
+                '<input type="radio" name="frete" value="' + escapar(idDoFrete(o)) + '"' + (marcada ? ' checked' : '') + '>' +
+                '<span class="frete__texto"><span class="frete__nome">' + escapar(o.servico) +
+                  (o.empresa && o.empresa !== o.servico ? ' <small>' + escapar(o.empresa) + '</small>' : '') + '</span>' +
+                  (o.dias ? '<span class="frete__prazo">' + escapar(prazoDoFrete(o)) + '</span>' : '') + '</span>' +
+                '<span class="frete__valor">' + (gratisAqui ? 'Grátis' : dinheiro(o.valor)) + '</span>' +
+              '</label>';
+            }).join('') +
+            '<p class="frete__aviso">' + escapar(pegar('sacola.avisoPrazo', 'O prazo do frete conta a partir do envio.')) + '</p>' +
+          '</fieldset>';
+        } else if (carregando) {
+          opcoesFrete = '<p class="frete__carregando"><span class="frete__roda" aria-hidden="true"></span>Calculando o frete…</p>';
+        } else if (erroFrete) {
+          opcoesFrete = '<p class="frete__erro">' + escapar(calculoFrete.mensagem || 'Não consegui calcular o frete agora. Ele será combinado no WhatsApp.') + '</p>';
+        }
+      }
 
       janela.innerHTML =
         '<div class="sacola__caixa">' +
@@ -993,13 +1083,14 @@
                 '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + icone('local') + 'CEP para entrega</span>' +
                   '<input type="text" class="opcoes__campo" id="sacola-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="' + escapar(entrega.cep || '') + '"></label>' +
                 '<p class="sacola__cidade" id="sacola-cidade">' + (entrega.cidade ? escapar(entrega.cidade + '/' + entrega.uf) : '') + '</p>' +
+                '<div id="sacola-frete" aria-live="polite">' + opcoesFrete + '</div>' +
                 '<label class="opcoes__grupo"><span class="opcoes__rotulo">Seu nome (opcional)</span>' +
                   '<input type="text" class="opcoes__campo" id="sacola-nome" autocomplete="name" maxlength="60" value="' + escapar(entrega.nome || '') + '"></label>' +
               '</div>' +
               '<dl class="sacola__resumo">' +
                 '<div><dt>Subtotal</dt><dd>' + (r.subtotal > 0 ? (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal) + (r.completo ? '' : ' <small>+ itens a consultar</small>') : 'A consultar') + '</dd></div>' +
                 '<div><dt>Frete</dt><dd>' + freteTexto + '</dd></div>' +
-                (mostraTotal ? '<div class="sacola__total"><dt>Total estimado</dt><dd>' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal + r.frete.valor) + '</dd></div>' : '') +
+                (mostraTotal ? '<div class="sacola__total"><dt>' + rotuloTotal + '</dt><dd>' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal + r.frete.valor) + '</dd></div>' : '') +
               '</dl>' +
               '<p class="sacola__aviso">' + escapar(pegar('sacola.aviso', '')) + '</p>' +
               '<button type="button" class="botao botao--rosa botao--icone sacola__finalizar" data-finalizar>' +
@@ -1008,6 +1099,48 @@
         '</div>';
       ativarReservas(janela);
       ligarCampos();
+      if (!vazia) cotarFrete(r);
+    }
+
+    // Pergunta o frete ao cálculo da Cloudflare (Melhor Envio)
+    function cotarFrete(r) {
+      if (!r.frete.calculado) return;
+      var cep = soDigitos(r.entrega.cep);
+      if (cep.length !== 8 || r.frete.opcoes) return;
+      if (calculoFrete.chave === r.frete.chave) return; // já calculando (ou já deu erro) para esta sacola
+      var chave = r.frete.chave;
+      calculoFrete = { chave: chave, estado: 'carregando' };
+      if (janela.open) {
+        var foco = document.activeElement && document.activeElement.id;
+        desenhar();
+        if (foco && $('#' + foco)) $('#' + foco).focus();
+      }
+      fetch(CALCULO_FRETE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ de: pegar('frete.cepDeSaida', ''), para: cep, itens: itensParaFrete(r.linhas) })
+      }).then(function (resposta) {
+        return resposta.json().then(function (dados) { return { ok: resposta.ok, dados: dados }; });
+      }).then(function (res) {
+        if (calculoFrete.chave !== chave) return;
+        var opcoes = res.ok && res.dados && Array.isArray(res.dados.opcoes) ? res.dados.opcoes : [];
+        if (!opcoes.length) {
+          calculoFrete = { chave: chave, estado: 'erro', mensagem: res.ok
+            ? 'Não encontrei opções de frete para esse CEP. O frete será combinado no WhatsApp.'
+            : 'Não consegui calcular o frete agora. Ele será combinado no WhatsApp.' };
+          if (janela.open) desenhar();
+          return;
+        }
+        calculoFrete = { chave: chave, estado: 'pronto' };
+        var entrega = Sacola.entrega();
+        entrega.cotacao = { chave: chave, opcoes: opcoes };
+        Sacola.guardarEntrega(entrega);
+        if (janela.open) desenhar();
+      }).catch(function () {
+        if (calculoFrete.chave !== chave) return;
+        calculoFrete = { chave: chave, estado: 'erro', mensagem: 'Não consegui calcular o frete agora. Ele será combinado no WhatsApp.' };
+        if (janela.open) desenhar();
+      });
     }
 
     // CEP: busca a cidade no ViaCEP (gratuito)
@@ -1020,7 +1153,7 @@
         cep.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
         var entrega = Sacola.entrega();
         if (d.length === 8 && d !== String(entrega.cep || '').replace(/\D/g, '')) buscarCep(d);
-        if (d.length < 8 && entrega.uf) { Sacola.guardarEntrega({ nome: entrega.nome, cep: cep.value }); $('#sacola-cidade').textContent = ''; }
+        if (d.length < 8 && entrega.cep && soDigitos(entrega.cep) !== d) { Sacola.guardarEntrega({ nome: entrega.nome, cep: cep.value }); }
       });
       nome.addEventListener('change', function () {
         var entrega = Sacola.entrega();
@@ -1053,6 +1186,22 @@
       if (nomeCampo) { var e = Sacola.entrega(); e.nome = nomeCampo.value.trim(); Sacola.guardarEntrega(e); }
       var cepCampo = $('#sacola-cep');
       if (cepCampo && cepCampo.value && !Sacola.entrega().cep) { var e2 = Sacola.entrega(); e2.cep = cepCampo.value; Sacola.guardarEntrega(e2); }
+
+      if (CALCULO_FRETE) {
+        var r = resumo();
+        var avisoCep = $('#sacola-cidade');
+        if (soDigitos(r.entrega.cep).length !== 8) {
+          avisoCep.textContent = 'Digite o seu CEP para ver o frete.';
+          avisoCep.classList.add('sacola__cidade--erro');
+          cepCampo.focus();
+          cepCampo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        if (!r.frete.opcao && calculoFrete.chave === r.frete.chave && calculoFrete.estado === 'carregando') {
+          $('#sacola-frete').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
 
       var codigo = 'AC-' + String(Date.now()).slice(-6, -2) + Math.floor(Math.random() * 90 + 10);
       var link = linkWhatsapp(mensagemDoPedido(codigo));
@@ -1090,6 +1239,15 @@
       if (e.target.closest('[data-finalizar]')) finalizar();
     });
     janela.addEventListener('close', function () { document.documentElement.classList.remove('ficha-aberta'); });
+    janela.addEventListener('change', function (e) {
+      if (e.target.name !== 'frete') return;
+      var entrega = Sacola.entrega();
+      entrega.escolha = e.target.value;
+      Sacola.guardarEntrega(entrega);
+      desenhar();
+      var marcado = $('input[name="frete"]:checked', janela);
+      if (marcado) marcado.focus();
+    });
 
     abrirSacola = function () {
       var aviso = $('.avisinho');

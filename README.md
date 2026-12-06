@@ -11,6 +11,7 @@ painel.html          → painel para colocar fotos, preços e produtos pelo celu
 dados/site.js        → TODO o conteúdo do site: produtos, fotos, preços, textos, WhatsApp
 COMO-EDITAR.md       → passo a passo para editar o site pelo celular
 IDEIAS.md            → ideias combinadas para fazer mais pra frente
+calculo-frete/       → programinha do cálculo de frete (vai na Cloudflare, não no site)
 css/ e js/           → visual e código que monta a página (não precisa editar)
 BRIEFING.md          → tudo sobre o negócio, cores, fontes e estrutura do site
 CLAUDE.md            → instruções para o Claude Code

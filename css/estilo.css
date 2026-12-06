@@ -1434,6 +1434,41 @@ section[id] { scroll-margin-top: var(--altura-menu); }
 .sacola__entrega { display: grid; gap: 12px; padding: 18px 0 4px; }
 .sacola__cidade { margin: -4px 0 0; min-height: 1em; font-size: 13px; color: var(--rosa-texto); font-weight: 500; }
 .sacola__cidade:empty { display: none; }
+.sacola__cidade--erro { color: #B23B3B; }
+
+/* Opções de frete */
+.frete { margin: 4px 0 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.frete legend { margin-bottom: 8px; padding: 0; }
+.frete__opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--branco);
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.frete__opcao:hover { border-color: var(--rosa); }
+.frete__opcao--marcada { border-color: var(--rosa-escuro); background: var(--rosa-claro); box-shadow: inset 0 0 0 1px var(--rosa-escuro); }
+.frete__opcao input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--rosa-escuro); }
+.frete__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.frete__nome { font-weight: 600; font-size: 14.5px; }
+.frete__nome small { font-weight: 400; color: var(--texto-suave); font-size: 12px; }
+.frete__prazo { font-size: 12.5px; color: var(--texto-suave); }
+.frete__valor { font-weight: 600; color: var(--rosa-escuro); white-space: nowrap; }
+.frete__aviso { margin: 2px 0 0; font-size: 12px; color: var(--texto-suave); }
+.frete__carregando { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 13.5px; color: var(--rosa-texto); }
+.frete__roda {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--rosa-claro);
+  border-top-color: var(--rosa);
+  animation: gira .9s linear infinite;
+}
+.frete__erro { margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
 
 .sacola__resumo { margin: 16px 0 0; padding: 14px 0; border-top: 1px solid var(--linha); display: grid; gap: 8px; }
 .sacola__resumo div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

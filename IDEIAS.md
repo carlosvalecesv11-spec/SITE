@@ -16,12 +16,8 @@ Lista de coisas combinadas para fazer mais pra frente. Não estão no site ainda
 - O telefone do ateliê vai responder sozinho quando chegar um pedido do site: confirmar o pedido e já perguntar o que faltar (cores, prazo, frete).
 - A mensagem do site já chega sempre no mesmo formato (com "Pedido AC-…", itens, cores, CEP), o que ajuda a programar essas respostas.
 
-## 3. Frete exato dos Correios
-
-- Hoje o site mostra uma estimativa pela tabela da parte 6 do `dados/site.js`.
-- Para o valor exato dos Correios/Melhor Envio seria preciso um pequeno servidor (dá para fazer de graça).
-
 ## Já decidido
 
 - **Em todos os produtos a cliente escolhe a cor.** Se o produto tiver uma lista de cores, ela toca nas bolinhas. Se não tiver, ela escreve a cor que quer.
+- **Frete calculado no site** (Melhor Envio + Cloudflare), para a cliente ver o valor antes de ir para o WhatsApp. Passo a passo no COMO-EDITAR.md.
 - **Nem todo produto aceita personalização** (nome, tema, data). Só aparece o campo onde estiver marcado (`personalizavel: true`, ou a caixinha no painel).

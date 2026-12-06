@@ -246,13 +246,57 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 Os textos da sacola ficam na parte **5. TEXTOS**, em `sacola`. As frases do começo e do fim da mensagem ficam na parte **1**, em `pedidoInicio` e `pedidoFim`.
 
-### Frete (parte 6. FRETE)
+### Frete calculado (Correios, Jadlog e outras), com preço e prazo de verdade
 
-O site não calcula o frete dos Correios sozinho. Ele mostra uma **estimativa** com os valores que você colocar na parte **6. FRETE**:
+Quando estiver ligado, a cliente digita o CEP na sacola e aparecem as opções de frete (PAC, SEDEX, Jadlog...) com preço e prazo, saindo do CEP de vocês. Ela escolhe uma, o valor entra no total e vai junto na mensagem do WhatsApp.
+
+O cálculo é feito pelo **Melhor Envio**. Um programinha na **Cloudflare** guarda a chave do Melhor Envio, porque a chave não pode ficar dentro do site (qualquer pessoa conseguiria ver). As duas contas são grátis. Faça uma vez só:
+
+**Parte A: chave do Melhor Envio**
+
+1. Crie a conta em **melhorenvio.com.br** (serve CPF ou CNPJ) e entre nela.
+2. No menu, abra **Integrações** (ou **Configurações**) e procure **Permissões de acesso / Tokens**.
+3. Toque em **Novo token**. Dê o nome *Site*, marque a permissão de **cálculo de fretes** (`shipping-calculate`) e gere.
+4. Copie a chave (é bem comprida). **Não mande essa chave para ninguém, nem aqui na conversa.** Ela vai só na Cloudflare, no passo B6.
+
+**Parte B: programinha na Cloudflare**
+
+1. Crie a conta em **dash.cloudflare.com** e entre.
+2. No menu, abra **Workers & Pages** (às vezes fica dentro de **Compute**) e toque em **Create** e depois em **Start with Hello World!** (ou **Create Worker**).
+3. Em nome, escreva `frete-atelie` e toque em **Deploy**.
+4. Toque em **Edit code**. Apague tudo o que estiver lá e cole o código do arquivo **`calculo-frete/calculo-frete.js`** deste site (no GitHub, abra o arquivo e toque no ícone de copiar, **Copy raw file**). Toque em **Deploy**.
+5. Volte para a página do `frete-atelie` e abra **Settings** e depois **Variables and Secrets**.
+6. Toque em **Add**: em **Type** escolha **Secret**, em nome escreva `MELHOR_ENVIO_CHAVE` e em valor cole a chave do Melhor Envio. Salve (**Deploy**).
+7. Toque em **Add** de novo: **Type** = **Text**, nome `EMAIL_CONTATO`, valor = o e-mail da conta do Melhor Envio. Salve.
+8. Copie o endereço do programinha, que aparece na página dele e termina com **`.workers.dev`** (ex.: `https://frete-atelie.seunome.workers.dev`).
+
+**Parte C: ligar no site**
+
+1. Abra o `dados/site.js`, parte **6. FRETE**, e cole o endereço entre as aspas de `enderecoCalculo`:
 
 ```js
-    gratisAcimaDe: "R$ 200,00",
+    enderecoCalculo: "https://frete-atelie.seunome.workers.dev",
+```
 
+2. Confira o **`cepDeSaida`** (o CEP de onde os pedidos saem).
+3. Salve. Em 1 a 3 minutos, a sacola já mostra as opções de frete.
+
+Se preferir, mande só o **endereço** (o que termina em `.workers.dev`) para quem cuida do site ligar. O endereço pode mandar; **a chave, não**.
+
+**Peso e tamanho dos pacotes**
+
+- O frete depende do peso. Em **`pacotePadrao`** fica o peso (em gramas) e as medidas (em cm) de uma peça já embalada. Ele vale para todos os produtos.
+- Para um produto mais pesado ou maior, coloque o peso nele, pelo painel (campo **Peso com embalagem**) ou no arquivo: `peso: 500,`. Se precisar, também `altura: 10, largura: 20, comprimento: 30,`.
+
+**Frete grátis:** em `gratisAcimaDe` (ex.: `"R$ 200,00"`). Quando o pedido passa desse valor, a opção mais barata aparece como **Grátis**.
+
+**Se o cálculo falhar** (internet, chave vencida...), a sacola avisa e o pedido vai com "Frete: a calcular", para vocês combinarem no WhatsApp.
+
+### Frete estimado (enquanto o cálculo não estiver ligado)
+
+Com o `enderecoCalculo` vazio, o site mostra uma **estimativa** com os valores que você colocar em `porRegiao` e `porEstado`:
+
+```js
     porRegiao: {
       "Norte": "R$ 35,00",
       "Nordeste": "R$ 20,00",
@@ -262,13 +306,12 @@ O site não calcula o frete dos Correios sozinho. Ele mostra uma **estimativa** 
     },
 
     porEstado: {
-      "MA": "R$ 12,00",
+      "SP": "R$ 12,00",
     },
 ```
 
 - Valor vazio (`""`) = na sacola aparece **"A calcular no WhatsApp"**.
-- `porEstado` vale mais que a região (ex.: um valor menor para o seu estado).
-- `gratisAcimaDe` vazio = sem frete grátis.
+- `porEstado` vale mais que a região.
 - Os valores acima são só exemplo: coloque os seus.
 
 ---
@@ -328,4 +371,4 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 | Cores de cada produto | Parte 3: `cores` e `quantasCores` (ou pelo painel) |
 | Textos da sacola e da tela "te levando para o WhatsApp" | Parte 5: `sacola` |
 | Frases do pedido que chega no WhatsApp | Parte 1: `pedidoInicio` e `pedidoFim` |
-| Valores do frete e frete grátis | Parte 6: `frete` |
+| Frete: CEP de saída, cálculo, peso do pacote, frete grátis | Parte 6: `frete` |

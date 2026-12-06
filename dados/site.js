@@ -49,7 +49,7 @@ const SITE = {
     noivas: "Olá, Ateliê Criativa! Vou me casar e queria um orçamento de peças para noiva.",
     // Começo e fim da mensagem do pedido que sai da sacola
     pedidoInicio: "Olá, Ateliê Criativa! Quero fazer este pedido pelo site:",
-    pedidoFim: "Pode confirmar as cores, o prazo e o valor do frete?",
+    pedidoFim: "Pode confirmar o pedido, as cores e o prazo?",
   },
 
 
@@ -390,8 +390,9 @@ const SITE = {
     personalizacao: "Personalização (opcional)",
     dicaPersonalizacao: "Ex.: nome para bordar, tema, data",
     botaoFinalizar: "Fazer encomenda",
-    aviso: "O pedido é enviado pelo WhatsApp, onde o ateliê confirma as cores, o prazo e o frete.",
+    aviso: "O pedido é enviado pelo WhatsApp, onde o ateliê confirma as cores e o prazo.",
     redirecionando: "Estamos te levando para o WhatsApp…",
+    avisoPrazo: "O prazo do frete conta a partir do envio, depois que a peça fica pronta.",
     redirecionandoDetalhe: "Sua sacola já vai escrita na mensagem. É só tocar em enviar.",
   },
 
@@ -405,18 +406,33 @@ const SITE = {
   // 6. FRETE
   // ===================================================================
   //
-  // Na sacola, a cliente digita o CEP e o site mostra a cidade dela.
-  // Se você preencher os valores abaixo, o site também mostra uma
-  // ESTIMATIVA do frete. O valor final é sempre confirmado no WhatsApp.
+  // Na sacola, a cliente digita o CEP e o site mostra as opções de
+  // frete de verdade (PAC, SEDEX, Jadlog...), com preço e prazo,
+  // calculados pelo Melhor Envio. Ela escolhe uma e o valor entra no total.
   //
-  // Valor vazio ("") = aparece "a calcular no WhatsApp".
-  // Exemplo: Nordeste: "R$ 20,00",
+  // Enquanto o "enderecoCalculo" estiver vazio, o site usa a tabela
+  // de estimativa lá embaixo (porRegiao / porEstado).
 
   frete: {
+    // CEP de onde os pedidos saem (São Paulo). CONFIRA se está certo!
+    cepDeSaida: "02554-000",
+
+    // Endereço do cálculo na Cloudflare (passo a passo no COMO-EDITAR.md,
+    // parte "Frete calculado"). Ex.: "https://frete-atelie.seunome.workers.dev"
+    enderecoCalculo: "",
+
+    // Tamanho e peso de UMA peça já embalada, quando o produto não tem
+    // os seus próprios. Medidas em centímetros, peso em gramas.
+    // (Para um produto diferente, coloque no produto: peso: 500,
+    //  e se precisar: altura: 10, largura: 20, comprimento: 30,)
+    pacotePadrao: { peso: 300, altura: 6, largura: 15, comprimento: 20 },
+
     // Frete grátis para pedidos a partir deste valor. Ex.: "R$ 200,00"
+    // (a opção mais barata aparece como "Grátis")
     gratisAcimaDe: "",
 
-    // Valor por região do Brasil
+    // ----- Estimativa (só usada se o cálculo acima não estiver ligado) -----
+    // Valor vazio ("") = aparece "a calcular no WhatsApp".
     porRegiao: {
       "Norte": "",
       "Nordeste": "",
@@ -424,9 +440,8 @@ const SITE = {
       "Sudeste": "",
       "Sul": "",
     },
-
-    // (Opcional) Valor para um estado específico, que vale mais que a região.
-    // Use a sigla do estado. Ex.: "MA": "R$ 12,00",
+    // Valor para um estado específico, que vale mais que a região.
+    // Ex.: "SP": "R$ 12,00",
     porEstado: {
     },
   },
