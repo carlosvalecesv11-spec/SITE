@@ -126,11 +126,11 @@ const SITE = {
 
     // ----- Tiaras -----
     {
-      nome: "Tiaras",
+      nome: "Tiara Jardim das Borboletas",
       categoria: "Tiaras",
-      descricao: "Tiaras confortáveis e cheias de charme, para o dia a dia ou ocasiões especiais.",
-      preco: "",
-      foto: "",
+      descricao: "Tiara inquebrável com dentinhos, ideal para meninas a partir de 5 anos. Personalizável nas cores de sua preferência.",
+      preco: "R$ 64,90",
+      foto: "imagens/produtos/tiara-jardim-das-borboletas-20261206-191551-1.jpg",
     },
 
     // ----- Faixas de bebê -----
