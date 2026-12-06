@@ -1,0 +1,202 @@
+# Como editar o site pelo celular
+
+Tudo o que aparece no site (produtos, fotos, preços, textos, WhatsApp, redes e depoimentos) fica num arquivo só: **`dados/site.js`**.
+Você não precisa mexer em mais nada.
+
+> **Use o navegador do celular** (Chrome ou Safari) entrando em **github.com** com a sua conta.
+> O aplicativo do GitHub não deixa editar arquivos.
+
+---
+
+## 1. Enviar uma foto nova
+
+1. Abra o repositório **SITE** no GitHub.
+2. Toque na pasta **`imagens`** e depois em **`produtos`**.
+3. Toque no botão **`...`** (ou em **Add file**) e escolha **Upload files**.
+4. Toque em **choose your files** e escolha a foto da galeria.
+5. Espere a foto carregar e toque no botão verde **Commit changes**.
+6. **Anote o nome da foto** exatamente como ele aparece na lista da pasta (ex.: `IMG_1234.jpg` ou `laco-rosa.jpg`).
+
+Dicas sobre fotos:
+
+- O nome tem que ser copiado **igualzinho**: letras maiúsculas e minúsculas fazem diferença. `IMG_1234.JPG` é diferente de `img_1234.jpg`.
+- Use fotos **JPG** ou **PNG**. Fotos que terminam em **`.heic`** (formato do iPhone) não aparecem no site. Se acontecer, no iPhone vá em *Ajustes → Câmera → Formatos → Mais Compatível*.
+- Fotos **quadradas** ficam mais bonitas nos cards.
+- Fotos muito pesadas deixam o site lento. O ideal é até uns 500 KB. Se a foto for muito grande, você pode diminuir no site **squoosh.app** antes de enviar.
+- Se puder, prefira nomes simples, sem espaço nem acento: `laco-rosa.jpg`, `buque-noiva.jpg`.
+
+Fotos da seção "Sobre" vão na pasta `imagens/sobre`, e prints de depoimentos na pasta `imagens/depoimentos`.
+
+---
+
+## 2. Abrir o arquivo para editar
+
+1. No repositório, toque na pasta **`dados`**.
+2. Toque no arquivo **`site.js`**.
+3. Toque no **lápis ✏️** (no canto de cima, à direita). Se não aparecer, toque no **`...`** e escolha **Edit file**.
+4. Agora você pode tocar no texto e editar.
+
+O arquivo é dividido em partes, com títulos explicando cada uma:
+
+1. Contato e redes sociais
+2. Produtos
+3. Depoimentos
+4. Textos do site
+
+As linhas que começam com `//` são explicações. Pode ler à vontade; o site ignora essas linhas.
+
+---
+
+## 3. Colocar foto e preço num produto
+
+Cada produto é um bloco assim:
+
+```js
+    {
+      nome: "Laços",
+      categoria: "Bebê & Infantil",
+      descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
+      preco: "",
+      foto: "",
+    },
+```
+
+Para colocar **preço** e **foto**, escreva **entre as aspas**:
+
+```js
+    {
+      nome: "Laços",
+      categoria: "Bebê & Infantil",
+      descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
+      preco: "R$ 35,00",
+      foto: "imagens/produtos/laco-rosa.jpg",
+    },
+```
+
+- **`preco`**: vazio (`""`) mostra **"Consulte valores"**. Preenchido mostra o preço. Pode escrever também `"A partir de R$ 35,00"`.
+- **`foto`**: vazio (`""`) mostra o bloco rosa-claro. Para mostrar a foto, escreva `imagens/produtos/` + o nome da foto que você anotou no passo 1.
+- Se a foto não aparecer, quase sempre é o nome escrito diferente (maiúscula, minúscula ou `.jpg` / `.jpeg` / `.png`). Confira na pasta.
+
+---
+
+## 4. Adicionar e remover produtos
+
+**Adicionar:**
+
+1. Escolha um produto parecido na lista.
+2. Copie o bloco inteiro: do `{` até o `},` (com a vírgula).
+3. Cole logo **abaixo** de outro produto (depois do `},` dele).
+4. Troque o nome, a descrição, o preço e a foto.
+
+A `categoria` precisa ser **uma destas quatro**, escrita igual:
+`"Bebê & Infantil"`, `"Maternidade"`, `"Noivas"` ou `"Sob encomenda"`.
+
+O botão **Encomendar** já usa o nome do produto na mensagem do WhatsApp, sozinho.
+
+**Remover:** apague o bloco inteiro do produto, do `{` até o `},`.
+
+**Mudar a ordem:** recorte o bloco inteiro e cole em outro lugar da lista. A ordem do arquivo é a ordem do site.
+
+---
+
+## 5. Trocar o número do WhatsApp
+
+Logo no começo do arquivo, na parte **1. CONTATO E REDES SOCIAIS**:
+
+```js
+    whatsapp: "5500000000000",
+```
+
+Troque pelo número real, **só com números**: 55 (Brasil) + DDD + número.
+
+Exemplo: **(11) 98765-4321** fica assim:
+
+```js
+    whatsapp: "5511987654321",
+```
+
+Todos os botões do site (topo, produtos, noivas, contato e o botão verde flutuante) passam a usar o número novo.
+
+Nessa mesma parte você troca o **Instagram** e o **TikTok** (escreva só o nome de usuário, sem o @).
+
+---
+
+## 6. Adicionar um depoimento
+
+Na parte **3. DEPOIMENTOS**, a lista começa vazia:
+
+```js
+  depoimentos: [
+
+  ],
+```
+
+Cole o depoimento **entre os colchetes** `[` e `]`:
+
+```js
+  depoimentos: [
+    {
+      nome: "Juliana, mãe da Alice",
+      texto: "Amei o laço, chegou lindo e super bem embalado!",
+      foto: "",
+    },
+  ],
+```
+
+- Para ter mais de um, cole outro bloco logo abaixo do primeiro.
+- Se quiser mostrar o **print da conversa**, envie o print para `imagens/depoimentos` e escreva em `foto`: `"imagens/depoimentos/nome-do-print.jpg"`. Pode deixar o `texto` vazio nesse caso.
+- A seção **Depoimentos** (e o link dela no menu) só aparece quando tiver pelo menos 1 depoimento.
+- Use só depoimentos reais, com autorização da cliente.
+
+---
+
+## 7. Salvar e ver no site
+
+1. Depois de editar, toque no botão verde **Commit changes** (lá em cima).
+2. Na janelinha que abrir, pode escrever o que mudou (ex.: "Preço dos laços") e toque de novo em **Commit changes**.
+3. Pronto! O site atualiza sozinho em **1 a 5 minutos**.
+4. Se não aparecer, espere mais um pouco e recarregue a página do site (puxe a tela para baixo).
+
+---
+
+## 8. Cuidados e o que fazer se o site quebrar
+
+**Cuidados ao editar:**
+
+- Mude só o que está **entre as aspas**. Não apague as aspas `"`, as vírgulas `,`, os dois-pontos `:`, as chaves `{ }` nem os colchetes `[ ]`.
+- Use as **aspas retas** do teclado: `"`. Se o celular trocar por aspas curvas `“ ”`, o site quebra. No iPhone você pode desligar em *Ajustes → Geral → Teclado → Pontuação Inteligente*.
+- **Dentro** de um texto, não use aspas retas `"`. Se precisar, use aspas simples `'assim'` ou curvas `“assim”`.
+- Cada texto fica **numa linha só**: não aperte Enter no meio de um texto.
+- Palavras entre `*asteriscos*` aparecem em **itálico rosa** (ex.: `"Nossas *Criações*"`).
+
+**Se o site quebrar** (ficar em branco ou mostrar uma caixa vermelha de erro):
+
+1. A caixa vermelha mostra **o número da linha** onde está o problema. Abra o `dados/site.js` para editar: os números das linhas aparecem à esquerda. Confira essa linha e a de cima: geralmente falta uma vírgula ou uma aspa, ou uma aspa virou curva.
+2. Corrija e salve de novo (**Commit changes**).
+
+**Se não achar o erro, volte a versão anterior:**
+
+1. Abra o arquivo `dados/site.js` (sem editar).
+2. Toque no **`...`** ou no ícone de relógio **History** (histórico).
+3. Aparece a lista de alterações, da mais nova para a mais antiga. Toque na alteração **anterior** à que quebrou o site.
+4. Toque no `...` do arquivo e em **View file** para ver como ele estava.
+5. Toque em **Raw**, selecione todo o texto e copie.
+6. Volte ao `dados/site.js` atual, toque no lápis, apague tudo, cole o texto copiado e toque em **Commit changes**.
+
+Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
+
+---
+
+## Onde fica cada coisa
+
+| Quero mudar... | Onde, em `dados/site.js` |
+|---|---|
+| Número do WhatsApp, Instagram, TikTok | Parte 1: `contato` |
+| Mensagens que já vêm escritas no WhatsApp | Parte 1: `mensagensWhatsapp` |
+| Produtos, fotos e preços | Parte 2: `produtos` |
+| Depoimentos | Parte 3: `depoimentos` |
+| Faixa rosa do topo | Parte 4: `faixaTopo` |
+| Título e texto do topo, foto do topo | Parte 4: `topo` |
+| Texto e foto da seção Sobre | Parte 4: `sobre` |
+| Seção das noivas | Parte 4: `noivas` |
+| Slogan do rodapé | Parte 4: `slogan` |

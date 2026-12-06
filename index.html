@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ateliê Criativa | Bordados, laços e acessórios de noiva feitos à mão</title>
+  <meta name="description" content="Laços, tiaras, peças bordadas, porta-maternidade e acessórios de noiva feitos à mão. Encomendas pelo WhatsApp com envio para todo o Brasil.">
+  <meta name="theme-color" content="#D49CA2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ateliê Criativa">
+  <meta property="og:description" content="Bordado à mão para os momentos mais especiais. Envio para todo o Brasil.">
+  <meta property="og:image" content="imagens/logo/logo-completa.jpg">
+  <meta property="og:locale" content="pt_BR">
+
+  <link rel="icon" type="image/png" href="imagens/logo/monograma-ac-pequeno.png">
+  <link rel="apple-touch-icon" href="imagens/logo/monograma-ac-pequeno.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <!--
+    ATENÇÃO: não é preciso editar este arquivo para mudar o conteúdo.
+    Textos, produtos, fotos, preços, WhatsApp e depoimentos ficam em dados/site.js
+  -->
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Faixa do topo -->
+  <div class="faixa-topo" data-texto="faixaTopo"></div>
+
+  <!-- Menu -->
+  <header class="cabecalho" id="cabecalho">
+    <div class="container cabecalho__linha">
+      <a class="marca" href="#inicio" aria-label="Ateliê Criativa, voltar ao início">
+        <img class="marca__monograma" src="imagens/logo/monograma-ac.png" alt="" width="2212" height="1632">
+        <span class="marca__nome">Ateliê Criativa</span>
+      </a>
+
+      <nav class="menu" id="menu" aria-label="Menu principal">
+        <a href="#inicio">Início</a>
+        <a href="#produtos">Produtos</a>
+        <a href="#noivas">Noivas</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#depoimentos" data-se-depoimentos>Depoimentos</a>
+        <a href="#contato">Contato</a>
+        <a class="botao botao--rosa menu__botao-celular" href="#" data-whatsapp="geral">Fazer encomenda</a>
+      </nav>
+
+      <a class="botao botao--rosa botao--pequeno cabecalho__botao" href="#" data-whatsapp="geral">Fazer encomenda</a>
+
+      <button class="menu-abrir" id="menu-abrir" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- Topo (hero) -->
+    <section class="hero" id="inicio">
+      <div class="container hero__grade">
+        <div class="hero__texto">
+          <p class="linha-pequena" data-texto="topo.linhaPequena"></p>
+          <h1 class="hero__titulo">
+            <span data-texto="topo.titulo"></span>
+            <em data-texto="topo.tituloDestaque"></em>
+          </h1>
+          <p class="hero__subtitulo" data-texto="topo.subtitulo"></p>
+          <div class="hero__botoes">
+            <a class="botao botao--rosa" href="#" data-whatsapp="geral" data-texto="topo.botaoWhatsapp"></a>
+            <a class="botao botao--contorno" href="#produtos" data-texto="topo.botaoProdutos"></a>
+          </div>
+          <ul class="selos" id="selos"></ul>
+        </div>
+
+        <div class="hero__visual" id="hero-visual">
+          <div class="hero__arco"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorias -->
+    <section class="secao" id="categorias">
+      <div class="container">
+        <h2 class="titulo-secao" data-texto="categorias.titulo"></h2>
+        <ul class="categorias" id="lista-categorias"></ul>
+      </div>
+    </section>
+
+    <!-- Produtos -->
+    <section class="secao secao--rosa-claro" id="produtos">
+      <div class="container">
+        <h2 class="titulo-secao" data-texto="secaoProdutos.titulo"></h2>
+        <p class="subtitulo-secao" data-texto="secaoProdutos.subtitulo"></p>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar produtos por categoria"></div>
+        <ul class="produtos" id="lista-produtos"></ul>
+      </div>
+    </section>
+
+    <!-- Destaque Noivas -->
+    <section class="secao noivas" id="noivas">
+      <div class="container noivas__grade">
+        <div class="noivas__texto">
+          <p class="linha-pequena" data-texto="noivas.linhaPequena"></p>
+          <h2 class="titulo-secao titulo-secao--esquerda" data-texto="noivas.titulo"></h2>
+          <p data-texto="noivas.texto"></p>
+          <a class="botao botao--rosa" href="#" data-whatsapp="noivas" data-texto="noivas.botao"></a>
+        </div>
+        <ul class="noivas__itens" id="noivas-itens"></ul>
+      </div>
+    </section>
+
+    <!-- Sobre -->
+    <section class="secao secao--rosa-claro sobre" id="sobre">
+      <div class="container sobre__grade">
+        <div class="sobre__foto" id="sobre-foto"></div>
+        <div class="sobre__texto">
+          <p class="linha-pequena" data-texto="sobre.linhaPequena"></p>
+          <h2 class="titulo-secao titulo-secao--esquerda" data-texto="sobre.titulo"></h2>
+          <p data-texto="sobre.texto"></p>
+          <ul class="diferenciais" id="diferenciais"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Como encomendar -->
+    <section class="secao" id="como-encomendar">
+      <div class="container">
+        <h2 class="titulo-secao" data-texto="comoEncomendar.titulo"></h2>
+        <ol class="passos" id="passos"></ol>
+      </div>
+    </section>
+
+    <!-- Depoimentos (só aparece quando houver depoimentos em dados/site.js) -->
+    <section class="secao secao--rosa-claro" id="depoimentos" hidden>
+      <div class="container">
+        <h2 class="titulo-secao" data-texto="secaoDepoimentos.titulo"></h2>
+        <ul class="depoimentos" id="lista-depoimentos"></ul>
+      </div>
+    </section>
+
+    <!-- Redes sociais -->
+    <section class="secao redes" id="redes">
+      <div class="container redes__caixa">
+        <h2 class="titulo-secao" data-texto="redes.titulo"></h2>
+        <p class="subtitulo-secao" data-texto="redes.texto"></p>
+        <div class="redes__botoes">
+          <a class="botao botao--contorno botao--icone" id="link-instagram" href="#" target="_blank" rel="noopener"></a>
+          <a class="botao botao--contorno botao--icone" id="link-tiktok" href="#" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chamada final / Contato -->
+    <section class="secao chamada" id="contato">
+      <div class="container">
+        <div class="chamada__caixa">
+          <h2 class="titulo-secao" data-texto="chamadaFinal.titulo"></h2>
+          <p data-texto="chamadaFinal.texto"></p>
+          <a class="botao botao--branco botao--icone" href="#" data-whatsapp="geral" id="botao-chamada"></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="rodape">
+    <div class="container rodape__marca">
+      <img src="imagens/logo/monograma-ac-pequeno.png" alt="" width="600" height="442" loading="lazy">
+      <p class="rodape__nome">Ateliê Criativa</p>
+      <p class="rodape__slogan" data-texto="slogan"></p>
+      <p class="rodape__envio" data-texto="rodape.envio"></p>
+    </div>
+    <div class="rodape__faixa">
+      <div class="container rodape__faixa-linha">
+        <div class="rodape__redes" id="rodape-redes"></div>
+        <p class="rodape__copy" id="rodape-copy"></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão flutuante do WhatsApp -->
+  <a class="whatsapp-flutuante" href="#" data-whatsapp="geral" aria-label="Conversar no WhatsApp" target="_blank" rel="noopener"></a>
+
+  <!-- Guarda a linha de um possível erro de digitação em dados/site.js, para avisar na tela -->
+  <script>
+    window.addEventListener('error', function (e) {
+      if (e.filename && e.filename.indexOf('dados/site.js') !== -1) {
+        window.erroNoSiteJs = { linha: e.lineno, mensagem: e.message };
+      }
+    });
+  </script>
+
+  <!-- 1º o conteúdo, 2º o código que monta a página -->
+  <script src="dados/site.js"></script>
+  <script src="js/montar-site.js"></script>
+</body>
+</html>

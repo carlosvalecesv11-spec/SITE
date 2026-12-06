@@ -1,0 +1,325 @@
+/* =====================================================================
+   ATELIÊ CRIATIVA: CONTEÚDO DO SITE
+   =====================================================================
+
+   Este é o ÚNICO arquivo que você precisa editar para mudar o site.
+   Fotos, preços, produtos, textos, WhatsApp, redes e depoimentos
+   ficam todos aqui. O passo a passo está no arquivo COMO-EDITAR.md.
+
+   REGRAS DE OURO (leia antes de editar):
+
+   1. Mude só o que está ENTRE AS ASPAS "assim".
+      Não apague as aspas, as vírgulas, os dois-pontos, as chaves { }
+      nem os colchetes [ ].
+   2. Use sempre as aspas retas do teclado: "
+      Se o celular trocar por aspas curvas (“ ”), o site para de funcionar.
+   3. Dentro de um texto, não use aspas retas ("). Se precisar,
+      use aspas simples ('assim') ou aspas curvas (“assim”).
+   4. Cada texto precisa ficar numa linha só (não aperte Enter no meio).
+   5. Palavra entre *asteriscos* aparece em itálico rosa no site.
+      Exemplo: "Nossas *Criações*"
+   6. As linhas que começam com // são só explicações (comentários).
+      O site ignora essas linhas.
+
+   Se o site ficar em branco ou mostrar uma mensagem de erro depois de
+   editar, veja a parte "Se o site quebrar" no COMO-EDITAR.md.
+   ===================================================================== */
+
+const SITE = {
+
+  // ===================================================================
+  // 1. CONTATO E REDES SOCIAIS
+  // ===================================================================
+
+  contato: {
+    // Número do WhatsApp: só números, com 55 (Brasil) + DDD + número.
+    // Exemplo: (11) 98765-4321 vira "5511987654321"
+    // ATENÇÃO: este número é PROVISÓRIO. Troque quando tiver o número real.
+    whatsapp: "5500000000000",
+
+    // Nome de usuário das redes, SEM o @
+    instagram: "ateliecriativa",
+    tiktok: "ateliecriativa",
+  },
+
+  // Mensagens que já aparecem escritas quando a cliente abre o WhatsApp.
+  // Em "produto", o [PRODUTO] é trocado sozinho pelo nome do produto.
+  mensagensWhatsapp: {
+    geral: "Olá, Ateliê Criativa! Vi o site e gostaria de fazer uma encomenda.",
+    produto: "Olá, Ateliê Criativa! Vi o site e tenho interesse em: [PRODUTO]. Pode me passar mais informações?",
+    noivas: "Olá, Ateliê Criativa! Vou me casar e queria um orçamento de peças para noiva.",
+  },
+
+
+  // ===================================================================
+  // 2. PRODUTOS
+  // ===================================================================
+  //
+  // Cada produto é um bloco entre chaves { }, seguido de vírgula.
+  //
+  //   nome      → nome do produto (também vai na mensagem do WhatsApp)
+  //   categoria → precisa ser igual a uma destas 4:
+  //               "Bebê & Infantil", "Maternidade", "Noivas", "Sob encomenda"
+  //   descricao → texto curto que aparece no card
+  //   preco     → "" (vazio) mostra "Consulte valores"
+  //               "R$ 35,00" mostra o preço
+  //               "A partir de R$ 35,00" também funciona
+  //   foto      → "" (vazio) mostra um bloco rosa-claro no lugar da foto
+  //               "imagens/produtos/laco-rosa.jpg" mostra a foto
+  //               (a foto precisa estar na pasta imagens/produtos)
+  //
+  // EXEMPLO de produto com preço e foto (copie, cole na lista e mude):
+  //
+  //   {
+  //     nome: "Laço de cetim rosa",
+  //     categoria: "Bebê & Infantil",
+  //     descricao: "Laço de cetim com bico de crochê, tamanho médio.",
+  //     preco: "R$ 35,00",
+  //     foto: "imagens/produtos/laco-rosa.jpg",
+  //   },
+  //
+  // Para ADICIONAR um produto: copie um bloco inteiro, do { até o },
+  //   (com a vírgula), cole logo abaixo e mude os dados.
+  // Para REMOVER um produto: apague o bloco inteiro, do { até o },
+  // A ordem aqui é a ordem em que os produtos aparecem no site.
+
+  produtos: [
+
+    // ----- Bebê & Infantil -----
+    {
+      nome: "Laços",
+      categoria: "Bebê & Infantil",
+      descricao: "Laços delicados em vários tamanhos, cores e tecidos, para combinar com qualquer look.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Tiaras",
+      categoria: "Bebê & Infantil",
+      descricao: "Tiaras confortáveis e cheias de charme, para o dia a dia ou ocasiões especiais.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Vestido bordado",
+      categoria: "Bebê & Infantil",
+      descricao: "Vestidos com bordado feito à mão, personalizáveis com nome e desenhos.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Sapato bordado",
+      categoria: "Bebê & Infantil",
+      descricao: "Sapatinhos bordados à mão, perfeitos para completar o look do bebê.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Body bordado",
+      categoria: "Bebê & Infantil",
+      descricao: "Bodies com bordado personalizado, lindos para ensaios, mesversário e presentes.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Faixa de bebê",
+      categoria: "Bebê & Infantil",
+      descricao: "Faixas macias e delicadas, que não apertam e ficam lindas nas fotos.",
+      preco: "",
+      foto: "",
+    },
+
+    // ----- Maternidade -----
+    {
+      nome: "Porta-maternidade",
+      categoria: "Maternidade",
+      descricao: "Enfeite de porta personalizado para dar as boas-vindas ao bebê na maternidade.",
+      preco: "",
+      foto: "",
+    },
+
+    // ----- Noivas -----
+    {
+      nome: "Porta-aliança",
+      categoria: "Noivas",
+      descricao: "Porta-aliança artesanal para tornar a entrada das alianças ainda mais especial.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Buquê de noiva",
+      categoria: "Noivas",
+      descricao: "Buquê feito à mão, que dura para sempre como lembrança do grande dia.",
+      preco: "",
+      foto: "",
+    },
+    {
+      nome: "Acessórios de noiva",
+      categoria: "Noivas",
+      descricao: "Acessórios para cabelo e sapato que dão o toque final ao visual da noiva.",
+      preco: "",
+      foto: "",
+    },
+
+    // ----- Sob encomenda -----
+    {
+      nome: "Bordado livre",
+      categoria: "Sob encomenda",
+      descricao: "Tem uma ideia? A gente borda! Peças únicas criadas sob encomenda.",
+      preco: "",
+      foto: "",
+    },
+
+  ],
+
+
+  // ===================================================================
+  // 3. DEPOIMENTOS
+  // ===================================================================
+  //
+  // Enquanto a lista estiver vazia, a seção "Depoimentos" fica escondida
+  // (e o link "Depoimentos" do menu também). Ela aparece sozinha assim
+  // que tiver pelo menos 1 depoimento.
+  //
+  //   nome  → nome da cliente (ex.: "Juliana, mãe da Alice")
+  //   texto → o que ela escreveu
+  //   foto  → opcional: print da conversa ou foto da peça,
+  //           na pasta imagens/depoimentos. Deixe "" se não tiver.
+  //
+  // EXEMPLO (copie, cole entre os colchetes [ ] abaixo e mude):
+  //
+  //   {
+  //     nome: "Nome da cliente",
+  //     texto: "O que a cliente escreveu sobre a peça.",
+  //     foto: "",
+  //   },
+
+  depoimentos: [
+
+  ],
+
+
+  // ===================================================================
+  // 4. TEXTOS DO SITE (na ordem em que aparecem)
+  // ===================================================================
+
+  // Frase que aparece no rodapé e na aba do navegador
+  slogan: "Bordado à mão para os momentos mais especiais.",
+
+  // Faixa rosa fininha bem no topo do site
+  faixaTopo: "Envio para todo o Brasil • Peças feitas à mão • Encomendas pelo WhatsApp",
+
+  // ----- Topo do site (a primeira coisa que aparece) -----
+  topo: {
+    linhaPequena: "Feito à mão • Com amor • Para você",
+    titulo: "Delicadeza em cada ponto.",
+    tituloDestaque: "Feito para você.",   // segunda linha, em itálico rosa
+    subtitulo: "Laços, tiaras, peças bordadas e acessórios de noiva feitos à mão, com carinho e atenção a cada detalhe. Enviamos para todo o Brasil.",
+    botaoWhatsapp: "Fazer minha encomenda",
+    botaoProdutos: "Ver produtos",
+
+    // Foto do topo. Vazio ("") mostra o monograma AC da logo.
+    // Para usar uma foto: "imagens/sobre/minha-foto.jpg"
+    foto: "",
+
+    // Os 3 selos com ícone embaixo dos botões.
+    // Ícones disponíveis: veja a lista no fim deste arquivo.
+    selos: [
+      { icone: "tesoura", texto: "Feito à mão" },
+      { icone: "laco", texto: "Peças personalizadas" },
+      { icone: "caixa", texto: "Envio para todo o Brasil" },
+    ],
+  },
+
+  // ----- Categorias (os 4 círculos) -----
+  // O "nome" precisa ser igual à "categoria" usada nos produtos.
+  categorias: {
+    titulo: "Nossas *Criações*",
+    lista: [
+      { nome: "Bebê & Infantil", texto: "Laços, tiaras, bodies e roupinhas bordadas", icone: "laco" },
+      { nome: "Maternidade", texto: "Porta-maternidade para receber o bebê", icone: "porta" },
+      { nome: "Noivas", texto: "Buquê, porta-aliança e acessórios", icone: "aliancas" },
+      { nome: "Sob encomenda", texto: "Bordado livre do jeitinho que você imaginar", icone: "agulha" },
+    ],
+  },
+
+  // ----- Títulos da seção de produtos -----
+  secaoProdutos: {
+    titulo: "Feitos com *carinho*",
+    subtitulo: "Cada peça é produzida à mão e pode ser personalizada com nome, cores e detalhes.",
+    botao: "Encomendar",
+    semPreco: "Consulte valores",   // aparece quando o preço está vazio
+  },
+
+  // ----- Destaque Noivas -----
+  noivas: {
+    linhaPequena: "Para o grande dia",
+    titulo: "Detalhes que fazem o *seu sim* inesquecível",
+    texto: "Do buquê ao porta-aliança, criamos peças únicas que combinam com o estilo do seu casamento e viram lembranças para a vida toda.",
+    botao: "Quero um orçamento para meu casamento",
+    // Cada item pode ter uma foto (pasta imagens/produtos). Vazio mostra o ícone.
+    itens: [
+      { nome: "Buquê de noiva", icone: "buque", foto: "" },
+      { nome: "Porta-aliança", icone: "aliancas", foto: "" },
+      { nome: "Acessórios para cabelo", icone: "tiara", foto: "" },
+      { nome: "Acessórios para sapato", icone: "sapato", foto: "" },
+    ],
+  },
+
+  // ----- Sobre o ateliê -----
+  sobre: {
+    linhaPequena: "Sobre o ateliê",
+    titulo: "Feito à mão. *Feito com amor.*",
+    // Texto provisório: troque pela sua história quando quiser.
+    texto: "O Ateliê Criativa nasceu do amor pelos trabalhos manuais e pelos detalhes que tornam cada momento especial. Aqui, cada laço, bordado e acessório é feito à mão, com cuidado e dedicação, para acompanhar você nas fases mais importantes da vida: a chegada do bebê, os primeiros passos e o dia do seu casamento.",
+    // Foto da seção. Para usar a sua: "imagens/sobre/minha-foto.jpg"
+    foto: "imagens/logo/logo-completa.jpg",
+    diferenciais: [
+      "Peças 100% feitas à mão",
+      "Personalização com nome, cores e detalhes",
+      "Atendimento próximo pelo WhatsApp",
+      "Envio para todo o Brasil",
+    ],
+  },
+
+  // ----- Como encomendar (3 passos) -----
+  comoEncomendar: {
+    titulo: "Como *encomendar*",
+    passos: [
+      { titulo: "Escolha sua peça", texto: "Veja os produtos e escolha o que mais combina com você." },
+      { titulo: "Fale com a gente", texto: "Chame no WhatsApp e conte os detalhes: nome, cores e data." },
+      { titulo: "Receba em casa", texto: "A gente produz com carinho e envia para qualquer lugar do Brasil." },
+    ],
+  },
+
+  // ----- Título da seção de depoimentos -----
+  secaoDepoimentos: {
+    titulo: "O que dizem nossas *clientes*",
+  },
+
+  // ----- Instagram e TikTok -----
+  redes: {
+    titulo: "Acompanhe nosso *ateliê*",
+    texto: "Veja as novidades, os bastidores e as peças prontas no nosso Instagram e TikTok.",
+  },
+
+  // ----- Chamada final (antes do rodapé) -----
+  chamadaFinal: {
+    titulo: "Vamos criar *algo especial* juntas?",
+    texto: "Conte sua ideia e a gente transforma em uma peça única, feita à mão para você.",
+    botao: "Chamar no WhatsApp",
+  },
+
+  // ----- Rodapé -----
+  rodape: {
+    envio: "Envio para todo o Brasil",
+    direitos: "Todos os direitos reservados.",   // o ano é colocado sozinho
+  },
+
+};
+
+/* =====================================================================
+   ÍCONES DISPONÍVEIS (para os campos "icone"):
+   "laco", "agulha", "tesoura", "caixa", "coracao", "porta",
+   "aliancas", "buque", "tiara", "sapato", "body", "estrela"
+   ===================================================================== */
