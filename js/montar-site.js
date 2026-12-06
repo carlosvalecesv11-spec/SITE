@@ -686,7 +686,8 @@
 
   function nomeDoFrete(o) { return o.servico + (o.empresa && o.empresa !== o.servico ? ' (' + o.empresa + ')' : ''); }
   function idDoFrete(o) { return o.empresa + '|' + o.servico; }
-  function prazoDoFrete(o) { return o.dias ? 'até ' + o.dias + (o.dias > 1 ? ' dias úteis' : ' dia útil') : ''; }
+  function prazoDoFrete(o) { return o.prazo ? o.prazo : o.dias ? 'até ' + o.dias + (o.dias > 1 ? ' dias úteis' : ' dia útil') : ''; }
+  function valorDoFrete(o, gratis) { return gratis ? 'Grátis' : o.valor === null ? 'A combinar' : dinheiro(o.valor); }
 
   // Peso e medidas de cada item (do produto ou o pacote padrão)
   function itensParaFrete(linhas) {
@@ -702,6 +703,21 @@
         quantidade: l.item.qtd
       };
     });
+  }
+
+  // Entrega local (ex.: Uber em São Paulo capital), parte 6 do dados/site.js
+  function entregaLocal(entrega) {
+    var cfg = pegar('frete.entregaLocal', null);
+    if (!cfg || !cfg.nome) return null;
+    var naCidade = entrega.cidade
+      ? normalizar(entrega.cidade) === normalizar(cfg.cidade) && String(entrega.uf || '').toUpperCase() === String(cfg.uf || '').toUpperCase()
+      : (cfg.faixasCep || []).some(function (f) {
+          var cep = Number(soDigitos(entrega.cep));
+          return cep >= Number(soDigitos(f[0])) && cep <= Number(soDigitos(f[1]));
+        });
+    if (!naCidade) return null;
+    var preco = lerPreco(cfg.valor);
+    return { servico: String(cfg.nome), empresa: '', dias: null, prazo: String(cfg.prazo || ''), valor: preco ? preco.valor : null, local: true };
   }
 
   function chaveDoFrete(cep, linhas) {
@@ -721,15 +737,30 @@
     var frete;
     if (CALCULO_FRETE) {
       var chave = chaveDoFrete(entrega.cep, linhas);
+      var margem = Math.max(0, Number(pegar('frete.margem', 0)) || 0);
+      var empresas = lista('frete.empresas').map(normalizar);
       var opcoes = entrega.cotacao && entrega.cotacao.chave === chave ? entrega.cotacao.opcoes || [] : null;
+      if (opcoes === null && calculoFrete.chave === chave && calculoFrete.estado === 'erro') opcoes = [];
+      if (opcoes) {
+        opcoes = opcoes.filter(function (o) {
+          return !empresas.length || empresas.indexOf(normalizar(o.empresa)) !== -1;
+        }).map(function (o) {
+          return { servico: o.servico, empresa: o.empresa, dias: o.dias, valor: Math.round(o.valor * (100 + margem)) / 100 };
+        });
+        // Entrega local (ex.: Uber em São Paulo capital) aparece primeiro
+        var local = entregaLocal(entrega);
+        if (local) opcoes.unshift(local);
+      }
       var limite = lerPreco(pegar('frete.gratisAcimaDe'));
       var gratis = !!(limite && completo && !aPartir && subtotal >= limite.valor);
-      frete = { valor: null, calculado: true, chave: chave, opcoes: opcoes, gratisNaPrimeira: gratis };
+      // O frete grátis vale para a opção mais barata (com valor)
+      var maisBarata = null;
+      (opcoes || []).forEach(function (o) { if (o.valor !== null && (!maisBarata || o.valor < maisBarata.valor)) maisBarata = o; });
+      frete = { valor: null, calculado: true, chave: chave, opcoes: opcoes, gratisEm: gratis ? maisBarata : null };
       if (opcoes && opcoes.length) {
         var escolhida = opcoes.filter(function (o) { return idDoFrete(o) === entrega.escolha; })[0] || opcoes[0];
-        var primeira = escolhida === opcoes[0];
         frete.opcao = escolhida;
-        frete.gratis = gratis && primeira;
+        frete.gratis = !!(gratis && escolhida === maisBarata);
         frete.valor = frete.gratis ? 0 : escolhida.valor;
       }
     } else {
@@ -754,8 +785,8 @@
     if (r.subtotal > 0) partes.push('*Subtotal:* ' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal) + (r.completo ? '' : ' + itens a consultar'));
     if (r.entrega.cep) partes.push('*Entrega:* CEP ' + r.entrega.cep + (r.entrega.cidade ? ', ' + r.entrega.cidade + '/' + r.entrega.uf : ''));
     if (r.frete.opcao) {
-      partes.push('*Frete:* ' + nomeDoFrete(r.frete.opcao) + ' - ' + (r.frete.gratis ? 'grátis' : dinheiro(r.frete.valor)) +
-        (r.frete.opcao.dias ? ' - ' + prazoDoFrete(r.frete.opcao) : ''));
+      partes.push('*Frete:* ' + nomeDoFrete(r.frete.opcao) + ' - ' + valorDoFrete(r.frete.opcao, r.frete.gratis).toLowerCase() +
+        (prazoDoFrete(r.frete.opcao) ? ' - ' + prazoDoFrete(r.frete.opcao) : ''));
     } else {
       partes.push('*Frete:* ' + (r.frete.gratis ? 'grátis' : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' (estimado)' : 'a calcular'));
     }
@@ -1034,7 +1065,7 @@
       var freteTexto;
       if (r.frete.calculado) {
         freteTexto = !cepCompleto ? 'Informe o CEP'
-          : r.frete.opcao ? (r.frete.gratis ? 'Grátis' : dinheiro(r.frete.valor))
+          : r.frete.opcao ? valorDoFrete(r.frete.opcao, r.frete.gratis)
           : erroFrete ? 'A combinar no WhatsApp'
           : 'Calculando…';
       } else {
@@ -1053,13 +1084,13 @@
           opcoesFrete = '<fieldset class="frete"><legend class="opcoes__rotulo">' + icone('caixa') + 'Escolha o frete</legend>' +
             r.frete.opcoes.map(function (o, n) {
               var marcada = o === r.frete.opcao;
-              var gratisAqui = n === 0 && r.frete.gratisNaPrimeira;
+              var gratisAqui = o === r.frete.gratisEm;
               return '<label class="frete__opcao' + (marcada ? ' frete__opcao--marcada' : '') + '">' +
                 '<input type="radio" name="frete" value="' + escapar(idDoFrete(o)) + '"' + (marcada ? ' checked' : '') + '>' +
                 '<span class="frete__texto"><span class="frete__nome">' + escapar(o.servico) +
                   (o.empresa && o.empresa !== o.servico ? ' <small>' + escapar(o.empresa) + '</small>' : '') + '</span>' +
-                  (o.dias ? '<span class="frete__prazo">' + escapar(prazoDoFrete(o)) + '</span>' : '') + '</span>' +
-                '<span class="frete__valor">' + (gratisAqui ? 'Grátis' : dinheiro(o.valor)) + '</span>' +
+                  (prazoDoFrete(o) ? '<span class="frete__prazo">' + escapar(prazoDoFrete(o)) + '</span>' : '') + '</span>' +
+                '<span class="frete__valor">' + valorDoFrete(o, gratisAqui) + '</span>' +
               '</label>';
             }).join('') +
             '<p class="frete__aviso">' + escapar(pegar('sacola.avisoPrazo', 'O prazo do frete conta a partir do envio.')) + '</p>' +

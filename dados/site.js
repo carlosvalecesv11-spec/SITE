@@ -427,6 +427,31 @@ const SITE = {
     //  e se precisar: altura: 10, largura: 20, comprimento: 30,)
     pacotePadrao: { peso: 300, altura: 6, largura: 15, comprimento: 20 },
 
+    // Quais empresas aparecem para a cliente. ["Correios"] = só PAC e SEDEX.
+    // Para mostrar todas (Jadlog etc.), deixe vazio: []
+    empresas: ["Correios"],
+
+    // Margem em cima do frete calculado, em porcentagem (30 = +30%).
+    // O Melhor Envio calcula o preço da etiqueta DELE, que é mais barato
+    // que o balcão dos Correios. Como vocês pagam no balcão, a margem
+    // deixa o valor parecido com o do balcão. Compare com o que pagarem
+    // nos primeiros envios e ajuste. 0 = sem margem.
+    margem: 30,
+
+    // Entrega por Uber em São Paulo capital: aparece como primeira opção
+    // quando o CEP da cliente é da cidade de São Paulo.
+    //   valor: "" (vazio) = "A combinar" no WhatsApp. Ou um valor fixo: "R$ 25,00"
+    //   Para tirar essa opção, apague o nome: nome: "",
+    entregaLocal: {
+      nome: "Entrega por Uber (São Paulo capital)",
+      valor: "",
+      prazo: "Dia combinado pelo WhatsApp",
+      cidade: "São Paulo",
+      uf: "SP",
+      // Faixas de CEP da capital (usadas se a busca da cidade falhar)
+      faixasCep: [["01000-000", "05999-999"], ["08000-000", "08499-999"]],
+    },
+
     // Frete grátis para pedidos a partir deste valor. Ex.: "R$ 200,00"
     // (a opção mais barata aparece como "Grátis")
     gratisAcimaDe: "",

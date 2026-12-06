@@ -288,6 +288,15 @@ Se preferir, mande só o **endereço** (o que termina em `.workers.dev`) para qu
 - O frete depende do peso. Em **`pacotePadrao`** fica o peso (em gramas) e as medidas (em cm) de uma peça já embalada. Ele vale para todos os produtos.
 - Para um produto mais pesado ou maior, coloque o peso nele, pelo painel (campo **Peso com embalagem**) ou no arquivo: `peso: 500,`. Se precisar, também `altura: 10, largura: 20, comprimento: 30,`.
 
+**Só Correios:** em `empresas` está `["Correios"]`, então aparecem só PAC e SEDEX. Para mostrar outras transportadoras também, deixe `empresas: []`.
+
+**Margem (balcão dos Correios):** o Melhor Envio calcula o preço da etiqueta dele, que é mais barato que o balcão da agência. Como vocês pagam no balcão, o site soma uma margem: `margem: 30,` = +30% no frete. Nos primeiros envios, compare o valor do site com o que pagaram no balcão e ajuste o número.
+
+**Entrega por Uber em São Paulo capital:** quando o CEP da cliente é da cidade de São Paulo, aparece primeiro a opção **Entrega por Uber**, com o valor "A combinar". Em `entregaLocal`:
+- `valor: "R$ 25,00"` mostra um valor fixo (vazio = "A combinar" no WhatsApp);
+- `prazo` é o texto que aparece embaixo;
+- `nome: ""` tira essa opção do site.
+
 **Frete grátis:** em `gratisAcimaDe` (ex.: `"R$ 200,00"`). Quando o pedido passa desse valor, a opção mais barata aparece como **Grátis**.
 
 **Se o cálculo falhar** (internet, chave vencida...), a sacola avisa e o pedido vai com "Frete: a calcular", para vocês combinarem no WhatsApp.
