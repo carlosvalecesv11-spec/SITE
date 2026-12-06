@@ -141,13 +141,6 @@ const SITE = {
       preco: "",
       foto: "",
     },
-    {
-      nome: "Kit de faixas RN",
-      categoria: "Faixas de bebê",
-      descricao: "Personalize seu kit escolhendo as 5 cores de sua preferência, entre as opções disponíveis.",
-      preco: "R$ 59,90",
-      foto: "imagens/produtos/kit-de-faixas-rn-20261206-190310-1.jpg",
-    },
 
     // ----- Peças bordadas -----
     {
