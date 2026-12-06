@@ -39,9 +39,10 @@ O painel precisa de uma "chave" do GitHub para conseguir salvar no site. Você c
   - Toque no **✕** para tirar uma foto.
   - O painel diminui o tamanho das fotos sozinho, então o site continua rápido.
 - **Preço:** digite só o número (ex.: `35`) que ele vira `R$ 35,00`. Pode escrever também `A partir de R$ 35,00`. Vazio mostra "Consulte valores".
-- **Cores:** em **Cores que a cliente pode escolher**, escreva as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = o produto não tem escolha de cor.
+- **Cores:** em **Cores que a cliente pode escolher**, escreva as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = a cliente escreve a cor que quer.
   - Em **Quantas cores a cliente escolhe**, coloque `1` para uma cor só, ou `5` num kit em que ela escolhe 5 cores.
   - Se uma cor tiver um nome diferente (ex.: `Goiabinha`) e a bolinha sair listrada, escreva o código da cor junto: `Goiabinha #F07E86`. O código aparece só na bolinha, não no pedido.
+- **Personalização:** marque **Dá para personalizar** só nos produtos em que a cliente pode pedir nome, tema ou data. Desmarcado = o campo "Personalização" não aparece.
 - **Produto novo:** toque em **+ Novo produto**. Em categoria, escolha uma aba ou **+ Nova categoria…** para criar uma aba nova.
 - **Apagar produto:** abra o produto e toque em **Apagar este produto** (lá embaixo).
 - Depois de tocar em **Salvar e publicar**, espere a mensagem **"Pronto!"**. O site atualiza em 1 a 3 minutos.
@@ -145,9 +146,10 @@ Cada produto tem a linha `cores`. Escreva as cores entre os colchetes, cada uma 
       cores: ["Rosa bebê", "Branco", "Azul bebê", "Lilás"],
 ```
 
-- `cores: []` (vazio) = o produto não tem escolha de cor, e o botão **Adicionar à sacola** coloca direto na sacola.
+- `cores: []` (vazio) = a cliente escreve a cor que quer num campo de texto.
 - Para a cliente escolher **mais de uma cor** (ex.: kit com 5 faixas), coloque também `quantasCores: 5,` no produto.
 - Cor com nome diferente, que fica com a bolinha listrada? Escreva o código da cor junto: `"Goiabinha #F07E86"`.
+- `personalizavel: true` = aparece o campo **Personalização** (nome, tema, data). `false` = não aparece.
 
 ---
 
@@ -237,7 +239,7 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 ## Sacola e pedido pelo WhatsApp (como funciona)
 
-1. A cliente toca em **Adicionar à sacola**. Se o produto tiver cores, abre a ficha para ela escolher as cores, a quantidade e a personalização (ex.: nome para bordar).
+1. A cliente toca em **Adicionar à sacola** e abre a ficha para ela escolher a cor e a quantidade (e a personalização, nos produtos marcados).
 2. No ícone da sacola (lá em cima, ao lado dos 3 tracinhos) ela vê os itens, os preços, digita o CEP e vê o total.
 3. Ao tocar em **Fazer encomenda**, aparece a tela **"Estamos te levando para o WhatsApp…"** e o WhatsApp abre com o pedido todo escrito: número do pedido (ex.: `AC-123456`), produtos, cores, quantidades, personalização, valores, CEP, cidade e nome.
 4. É só você conferir e confirmar as cores, o prazo e o frete com ela.
@@ -318,7 +320,7 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 | Produtos, fotos e preços | Parte 3: `produtos` |
 | Depoimentos | Parte 4: `depoimentos` |
 | Faixa rosa do topo | Parte 5: `faixaTopo` |
-| Título e texto do topo, foto do topo | Parte 5: `topo` |
+| Título e texto do topo, foto do topo (hoje: a foto da dona) | Parte 5: `topo` |
 | Títulos da página do catálogo | Parte 5: `catalogo` |
 | Texto e foto da seção Sobre | Parte 5: `sobre` |
 | Seção das noivas | Parte 5: `noivas` |

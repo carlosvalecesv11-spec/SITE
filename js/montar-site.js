@@ -351,7 +351,8 @@
       var arco = $('#hero-visual .hero__arco');
       if (foto) {
         arco.classList.add('hero__arco--foto');
-        arco.innerHTML = imagem(foto, 'Peças do Ateliê Criativa', 'laco', 'hero__foto', true);
+        $('#hero-visual').classList.add('hero__visual--foto');
+        arco.innerHTML = imagem(foto, pegar('topo.fotoDescricao', 'Ateliê Criativa'), 'laco', 'hero__foto', true);
         ativarReservas(arco);
       } else {
         arco.innerHTML = '<img class="hero__monograma" src="imagens/logo/monograma-ac.png" alt="Monograma AC do Ateliê Criativa" width="2212" height="1632">';
@@ -752,7 +753,8 @@
       var fotos = fotosDe(p);
       var preco = String(p.preco || '').trim();
       var cores = coresDe(p);
-      var quantas = Math.min(quantasCoresDe(p), cores.length || 1);
+      var quantas = cores.length ? Math.min(quantasCoresDe(p), cores.length) : quantasCoresDe(p);
+      var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
       var escolhidas = [];
       var qtd = 1;
 
@@ -787,13 +789,18 @@
                       escapar(c.nome) + '</button>';
                   }).join('') + '</div>' +
                   '<p class="opcoes__erro" hidden></p></div>'
-                : '') +
+                // Sem lista de cores: a cliente escreve a cor que quer
+                : '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + (quantas > 1 ? 'Quais ' + quantas + ' cores você quer?' : 'Qual cor você quer?') + '</span>' +
+                    '<input type="text" class="opcoes__campo" data-cor-escrita maxlength="120" placeholder="' + (quantas > 1 ? 'Ex.: rosa, branco, lilás…' : 'Ex.: rosa bebê') + '">' +
+                    '<span class="opcoes__erro" hidden></span></label>') +
               '<div class="opcoes__grupo opcoes__linha"><p class="opcoes__rotulo">Quantidade</p>' +
                 '<div class="contador"><button type="button" data-qtd="-1" aria-label="Diminuir">' + icone('menos') + '</button>' +
                 '<span class="contador__numero" aria-live="polite">1</span>' +
                 '<button type="button" data-qtd="1" aria-label="Aumentar">' + icone('mais') + '</button></div></div>' +
-              '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + escapar(pegar('sacola.personalizacao', 'Personalização (opcional)')) + '</span>' +
-                '<input type="text" class="opcoes__campo" maxlength="120" placeholder="' + escapar(pegar('sacola.dicaPersonalizacao', '')) + '"></label>' +
+              (personalizavel
+                ? '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + escapar(pegar('sacola.personalizacao', 'Personalização (opcional)')) + '</span>' +
+                    '<input type="text" class="opcoes__campo" data-personalizacao maxlength="120" placeholder="' + escapar(pegar('sacola.dicaPersonalizacao', '')) + '"></label>'
+                : '') +
             '</div>' +
 
             '<button type="button" class="botao botao--rosa botao--icone ficha__botao" data-colocar>' +
@@ -842,6 +849,9 @@
       });
       desenharCores();
 
+      var campoCor = $('[data-cor-escrita]', ficha);
+      if (campoCor) campoCor.addEventListener('input', function () { if (campoCor.value.trim()) erroCor.hidden = true; });
+
       // Quantidade
       $$('[data-qtd]', ficha).forEach(function (b) {
         b.addEventListener('click', function () {
@@ -852,6 +862,13 @@
 
       // Adicionar à sacola
       $('[data-colocar]', ficha).addEventListener('click', function () {
+        var corEscrita = $('[data-cor-escrita]', ficha);
+        if (corEscrita && !corEscrita.value.trim()) {
+          erroCor.textContent = 'Escreva a cor que você quer para continuar.';
+          erroCor.hidden = false;
+          corEscrita.focus();
+          return;
+        }
         if (cores.length && escolhidas.length < quantas) {
           erroCor.textContent = quantas > 1 ? 'Escolha ' + quantas + ' cores para continuar.' : 'Escolha a cor para continuar.';
           erroCor.hidden = false;
@@ -861,9 +878,9 @@
         Sacola.adicionar({
           nome: nome,
           preco: preco,
-          cores: escolhidas.map(function (n) { return cores[n].nome; }),
+          cores: corEscrita ? [corEscrita.value.trim().slice(0, 120)] : escolhidas.map(function (n) { return cores[n].nome; }),
           qtd: qtd,
-          obs: $('.opcoes__campo', ficha).value.trim().slice(0, 120)
+          obs: personalizavel ? $('[data-personalizacao]', ficha).value.trim().slice(0, 120) : ''
         });
         ficha.close();
         avisinho(nome + ' na sacola');
@@ -874,7 +891,7 @@
       document.documentElement.classList.add('ficha-aberta');
       if (ficha.showModal) ficha.showModal(); else ficha.setAttribute('open', '');
 
-      if (pedirCor && cores.length) {
+      if (pedirCor) {
         setTimeout(function () { $('.opcoes', ficha).scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
       }
     };
@@ -887,15 +904,9 @@
       var alvo = e.target.closest('[data-abrir]');
       if (alvo) { abrirFicha(Number(alvo.getAttribute('data-abrir'))); return; }
 
-      // Botão "Adicionar à sacola" do card: se tiver cor para escolher, abre a ficha
+      // Botão "Adicionar à sacola" do card: abre a ficha para escolher a cor
       var botao = e.target.closest('[data-adicionar]');
-      if (!botao) return;
-      var indice = Number(botao.getAttribute('data-adicionar'));
-      var p = produtos[indice];
-      if (!p) return;
-      if (coresDe(p).length) { abrirFicha(indice, true); return; }
-      Sacola.adicionar({ nome: String(p.nome).trim(), preco: String(p.preco || ''), cores: [], qtd: 1, obs: '' });
-      avisinho(String(p.nome).trim() + ' na sacola');
+      if (botao) abrirFicha(Number(botao.getAttribute('data-adicionar')), true);
     });
   });
 

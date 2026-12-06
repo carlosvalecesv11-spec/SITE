@@ -85,6 +85,10 @@
 .campo select:focus,
 .campo textarea:focus { outline: 2px solid var(--rosa); outline-offset: 0; border-color: var(--rosa); }
 
+.campo--marcar { grid-template-columns: auto 1fr; align-items: start; gap: 12px; cursor: pointer; }
+.campo--marcar > span { display: grid; gap: 4px; }
+.campo--marcar input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--rosa-escuro); }
+
 .form__botoes { display: grid; gap: 10px; margin-top: 6px; }
 
 .painel__voltar,

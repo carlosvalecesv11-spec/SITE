@@ -213,9 +213,11 @@
     linhas.push('      cores: [' + cores.map(function (c) { return JSON.stringify(c); }).join(', ') + '],');
     var quantas = parseInt(p.quantasCores, 10);
     if (quantas > 1) linhas.push('      quantasCores: ' + quantas + ',');
+    var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
+    linhas.push('      personalizavel: ' + (personalizavel ? 'true' : 'false') + ',');
     // Campos extras que alguém tenha colocado à mão são mantidos
     Object.keys(p).forEach(function (chave) {
-      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores'].indexOf(chave) !== -1) return;
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel'].indexOf(chave) !== -1) return;
       if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
       linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
     });
@@ -490,6 +492,7 @@
     $('campo-cores').value = (Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(','))
       .map(function (c) { return String(c || '').trim(); }).filter(Boolean).join(', ');
     $('campo-quantas').value = parseInt(p.quantasCores, 10) > 1 ? parseInt(p.quantasCores, 10) : 1;
+    $('campo-personalizavel').checked = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
 
     var lista = categorias();
     $('campo-categoria').innerHTML = lista.map(function (c) {
@@ -614,6 +617,7 @@
     produto.cores = $('campo-cores').value.split(',').map(function (c) { return c.trim(); }).filter(Boolean);
     var quantas = parseInt($('campo-quantas').value, 10);
     if (quantas > 1) produto.quantasCores = quantas; else delete produto.quantasCores;
+    produto.personalizavel = $('campo-personalizavel').checked;
 
     aviso('Preparando as fotos…', { carregando: true });
     var base = apelido(nome) || 'produto';

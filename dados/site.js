@@ -101,7 +101,7 @@ const SITE = {
   //               ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"]
   //               (as fotos precisam estar na pasta imagens/produtos)
   //   cores     → cores que a cliente pode escolher na sacola, entre colchetes.
-  //               [] (vazio) = o produto não pede cor.
+  //               [] (vazio) = a cliente escreve a cor que quer.
   //               ["Rosa", "Branco", "Azul bebê"]
   //               O site pinta a bolinha sozinho para as cores mais comuns.
   //               Para uma cor diferente, coloque o código dela depois do
@@ -109,6 +109,8 @@ const SITE = {
   //   quantasCores → (opcional) quantas cores a cliente escolhe.
   //               Sem essa linha, ela escolhe 1. Para um kit de 5 cores:
   //               quantasCores: 5,
+  //   personalizavel → true = aparece o campo "Personalização" (nome,
+  //               tema, data). false (ou sem essa linha) = não aparece.
   //
   // EXEMPLO de produto com preço e várias fotos (copie, cole e mude):
   //
@@ -119,6 +121,7 @@ const SITE = {
   //     preco: "R$ 45,00",
   //     foto: ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"],
   //     cores: ["Branco", "Rosa", "Dourado"],
+  //     personalizavel: false,
   //   },
   //
   // Para ADICIONAR um produto: copie um bloco inteiro, do { até o },
@@ -136,6 +139,7 @@ const SITE = {
       preco: "R$ 49,90",
       foto: ["imagens/produtos/laco-bordado-20261206-185326-1.jpg", "imagens/produtos/laco-bordado-20261206-185326-2.jpg", "imagens/produtos/laco-bordado-20261206-185326-3.jpg"],
       cores: [],
+      personalizavel: false,
     },
 
     // ----- Tiaras -----
@@ -146,6 +150,7 @@ const SITE = {
       preco: "R$ 64,90",
       foto: "imagens/produtos/tiara-jardim-das-borboletas-20261206-191551-1.jpg",
       cores: [],
+      personalizavel: false,
     },
 
     // ----- Faixas de bebê -----
@@ -157,6 +162,7 @@ const SITE = {
       foto: "imagens/produtos/kit-faixa-de-bebe-20261206-191113-1.jpg",
       cores: [],
       quantasCores: 5,
+      personalizavel: false,
     },
 
     // ----- Peças bordadas -----
@@ -167,6 +173,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: true,
     },
     {
       nome: "Body bordado",
@@ -175,6 +182,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: true,
     },
     {
       nome: "Sapato personalizado",
@@ -183,6 +191,7 @@ const SITE = {
       preco: "R$ 149,90",
       foto: ["imagens/produtos/sapato-personalizado-20261206-190852-1.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-2.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-3.jpg"],
       cores: [],
+      personalizavel: false,
     },
 
     // ----- Maternidade -----
@@ -193,6 +202,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: true,
     },
 
     // ----- Noivas -----
@@ -203,6 +213,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: false,
     },
     {
       nome: "Porta-aliança",
@@ -211,6 +222,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: false,
     },
     {
       nome: "Acessórios de noiva",
@@ -219,6 +231,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: false,
     },
 
     // ----- Sob encomenda -----
@@ -229,6 +242,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      personalizavel: true,
     },
 
   ],
@@ -280,8 +294,10 @@ const SITE = {
     botaoProdutos: "Ver catálogo",
 
     // Foto do topo. Vazio ("") mostra o monograma AC da logo.
-    // Para usar uma foto: "imagens/sobre/minha-foto.jpg"
-    foto: "",
+    // Para usar outra foto: "imagens/sobre/minha-foto.jpg"
+    foto: "imagens/sobre/dona-do-atelie.jpg",
+    // Descrição da foto (para quem usa leitor de tela; não aparece no site)
+    fotoDescricao: "Dona do Ateliê Criativa segurando um laço rosa",
 
     // Os 3 selos com ícone embaixo dos botões.
     selos: [
