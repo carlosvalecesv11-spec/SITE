@@ -419,7 +419,7 @@ const SITE = {
 
     // Endereço do cálculo na Cloudflare (passo a passo no COMO-EDITAR.md,
     // parte "Frete calculado"). Ex.: "https://frete-atelie.seunome.workers.dev"
-    enderecoCalculo: "",
+    enderecoCalculo: "https://frete-atelie.carlosvalecesv11-d6d.workers.dev",
 
     // Tamanho e peso de UMA peça já embalada, quando o produto não tem
     // os seus próprios. Medidas em centímetros, peso em gramas.

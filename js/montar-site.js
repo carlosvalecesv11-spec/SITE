@@ -1158,7 +1158,7 @@
         if (!opcoes.length) {
           calculoFrete = { chave: chave, estado: 'erro', mensagem: res.ok
             ? 'Não encontrei opções de frete para esse CEP. O frete será combinado no WhatsApp.'
-            : 'Não consegui calcular o frete agora. Ele será combinado no WhatsApp.' };
+            : 'Não consegui calcular o frete agora' + (res.dados && res.dados.erro ? ' (' + res.dados.erro + ')' : '') + '. Ele será combinado no WhatsApp.' };
           if (janela.open) desenhar();
           return;
         }
