@@ -246,7 +246,17 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 Os textos da sacola ficam na parte **5. TEXTOS**, em `sacola`. As frases do começo e do fim da mensagem ficam na parte **1**, em `pedidoInicio` e `pedidoFim`.
 
-### Frete calculado (Correios, Jadlog e outras), com preço e prazo de verdade
+### Como está hoje: frete pelo WhatsApp
+
+Na sacola aparece **"Calculado pelo WhatsApp"**. A cliente digita o CEP, ele vai junto na mensagem do pedido, e vocês calculam o frete e respondem com o valor.
+
+Os textos ficam na parte **5**, em `sacola` (`aviso`, `freteNoWhatsapp`, `rotuloCep`).
+
+### (Opcional) Frete calculado no site
+
+O programinha na Cloudflare continua pronto. Para ligar de novo, cole em `enderecoCalculo` o endereço `https://frete-atelie.carlosvalecesv11-d6d.workers.dev`. O resto desta parte explica como ele funciona.
+
+#### Frete calculado (Correios, Jadlog e outras), com preço e prazo de verdade
 
 Quando estiver ligado, a cliente digita o CEP na sacola e aparecem as opções de frete (PAC, SEDEX, Jadlog...) com preço e prazo, saindo do CEP de vocês. Ela escolhe uma, o valor entra no total e vai junto na mensagem do WhatsApp.
 

@@ -1071,7 +1071,12 @@
           : erroFrete ? 'A combinar no WhatsApp'
           : 'Calculando…';
       } else {
-        freteTexto = !entrega.uf ? 'Informe o CEP'
+        // Sem tabela de estimativa: o frete é calculado pelo WhatsApp
+        var temTabela = [pegar('frete.porRegiao', {}), pegar('frete.porEstado', {})].some(function (t) {
+          return Object.keys(t || {}).some(function (k) { return String(t[k] || '').trim(); });
+        });
+        freteTexto = !temTabela ? escapar(pegar('sacola.freteNoWhatsapp', 'Calculado pelo WhatsApp'))
+          : !entrega.uf ? 'Informe o CEP'
           : r.frete.gratis ? 'Grátis'
           : r.frete.valor !== null ? dinheiro(r.frete.valor) + ' <small>(estimado)</small>'
           : 'A calcular no WhatsApp';
@@ -1113,7 +1118,7 @@
                 '<a class="botao botao--rosa" href="catalogo.html">Ver catálogo</a></div>'
             : '<ul class="sacola__lista">' + linhasHtml + '</ul>' +
               '<div class="sacola__entrega">' +
-                '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + icone('local') + 'CEP para entrega</span>' +
+                '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + icone('local') + escapar(pegar('sacola.rotuloCep', 'CEP para entrega')) + '</span>' +
                   '<input type="text" class="opcoes__campo" id="sacola-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" value="' + escapar(entrega.cep || '') + '"></label>' +
                 '<p class="sacola__cidade" id="sacola-cidade">' + (entrega.cidade ? escapar(entrega.cidade + '/' + entrega.uf) : '') + '</p>' +
                 '<div id="sacola-frete" aria-live="polite">' + opcoesFrete + '</div>' +

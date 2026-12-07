@@ -49,7 +49,7 @@ const SITE = {
     noivas: "Olá, Ateliê Criativa! Vou me casar e queria um orçamento de peças para noiva.",
     // Começo e fim da mensagem do pedido que sai da sacola
     pedidoInicio: "Olá, Ateliê Criativa! Quero fazer este pedido pelo site:",
-    pedidoFim: "Pode confirmar o pedido, as cores e o prazo?",
+    pedidoFim: "Pode calcular o frete e confirmar as cores e o prazo?",
   },
 
 
@@ -390,7 +390,9 @@ const SITE = {
     personalizacao: "Personalização (opcional)",
     dicaPersonalizacao: "Ex.: nome para bordar, tema, data",
     botaoFinalizar: "Fazer encomenda",
-    aviso: "O pedido é enviado pelo WhatsApp, onde o ateliê confirma as cores e o prazo.",
+    aviso: "O pedido vai pelo WhatsApp. Lá a gente calcula o frete para o seu CEP e confirma as cores e o prazo.",
+    freteNoWhatsapp: "Calculado pelo WhatsApp",
+    rotuloCep: "Seu CEP (para calcularmos o frete)",
     redirecionando: "Estamos te levando para o WhatsApp…",
     avisoPrazo: "O prazo do frete conta a partir do envio, depois que a peça fica pronta.",
     redirecionandoDetalhe: "Sua sacola já vai escrita na mensagem. É só tocar em enviar.",
@@ -406,12 +408,12 @@ const SITE = {
   // 6. FRETE
   // ===================================================================
   //
-  // Na sacola, a cliente digita o CEP e o site mostra as opções de
-  // frete de verdade (PAC, SEDEX, Jadlog...), com preço e prazo,
-  // calculados pelo Melhor Envio. Ela escolhe uma e o valor entra no total.
+  // HOJE: o frete é calculado por vocês no WhatsApp. Na sacola aparece
+  // "Calculado pelo WhatsApp" e o CEP da cliente vai junto na mensagem.
   //
-  // Enquanto o "enderecoCalculo" estiver vazio, o site usa a tabela
-  // de estimativa lá embaixo (porRegiao / porEstado).
+  // (Opcional, para o futuro) Com "enderecoCalculo" preenchido, a sacola
+  // mostra PAC e SEDEX com preço e prazo, calculados pelo Melhor Envio.
+  // Ou preencha a tabela porRegiao / porEstado para mostrar uma estimativa.
 
   frete: {
     // CEP de onde os pedidos saem (São Paulo).
@@ -419,7 +421,9 @@ const SITE = {
 
     // Endereço do cálculo na Cloudflare (passo a passo no COMO-EDITAR.md,
     // parte "Frete calculado"). Ex.: "https://frete-atelie.seunome.workers.dev"
-    enderecoCalculo: "https://frete-atelie.carlosvalecesv11-d6d.workers.dev",
+    // (desligado: o frete é calculado pelo WhatsApp. Para ligar de novo, cole:
+    //  "https://frete-atelie.carlosvalecesv11-d6d.workers.dev")
+    enderecoCalculo: "",
 
     // Tamanho e peso de UMA peça já embalada, quando o produto não tem
     // os seus próprios. Medidas em centímetros, peso em gramas.
