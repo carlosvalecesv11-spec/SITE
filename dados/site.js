@@ -178,6 +178,16 @@ const SITE = {
       quantasCores: 5,
       personalizavel: false,
     },
+    {
+      nome: "Kit de faixas RN - 3 unidades",
+      categoria: "Faixas de bebê",
+      descricao: "",
+      preco: "R$ 35,00",
+      foto: "imagens/produtos/kit-de-faixas-rn-3-unidades-20261206-232800-1.jpg",
+      cores: [],
+      escolherCor: false,
+      personalizavel: false,
+    },
 
     // ----- Peças bordadas -----
     {
