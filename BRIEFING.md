@@ -12,7 +12,7 @@ Este documento reúne tudo o que foi combinado com a cliente. Use-o como base pa
 | Loja física | Não tem |
 | Horário | Não informado (não mostrar horário no site) |
 | Instagram | [@ateliecriativa._](https://instagram.com/ateliecriativa._) |
-| TikTok | [@ateliecriativa](https://www.tiktok.com/@ateliecriativa) |
+| TikTok | [@ateliecriativa._](https://www.tiktok.com/@ateliecriativa._) |
 | WhatsApp | **Pendente**: o número ainda vai ser comprado. Deixar o botão pronto com um número provisório fácil de trocar |
 | Slogan | Não tinha; foram criadas opções (ver `conteudo/textos.md`) |
 | Preços | **Vão existir, mas entram depois.** Deixar o espaço preparado nos cards, sem mostrar valor por enquanto |

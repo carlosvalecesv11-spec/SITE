@@ -38,7 +38,7 @@ const SITE = {
 
     // Nome de usuário das redes, SEM o @
     instagram: "ateliecriativa._",
-    tiktok: "ateliecriativa",
+    tiktok: "ateliecriativa._",
   },
 
   // Mensagens que já aparecem escritas quando a cliente abre o WhatsApp.

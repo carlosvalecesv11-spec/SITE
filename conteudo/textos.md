@@ -170,7 +170,7 @@ Texto:
 
 Botões:
 - Instagram **@ateliecriativa._**: https://instagram.com/ateliecriativa._
-- TikTok **@ateliecriativa**: https://www.tiktok.com/@ateliecriativa
+- TikTok **@ateliecriativa._**: https://www.tiktok.com/@ateliecriativa._
 
 ---
 
@@ -191,5 +191,5 @@ Botão: **Chamar no WhatsApp**
 - Ateliê Criativa (em dourado, fonte cursiva)
 - Bordado à mão para os momentos mais especiais.
 - Envio para todo o Brasil
-- Instagram e TikTok: @ateliecriativa
+- Instagram e TikTok: @ateliecriativa._
 - © 2026 Ateliê Criativa. Todos os direitos reservados.
