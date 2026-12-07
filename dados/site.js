@@ -153,6 +153,16 @@ const SITE = {
       escolherCor: false,
       personalizavel: false,
     },
+    {
+      nome: "Par de laços Lauren",
+      categoria: "Laços",
+      descricao: "Par de laços em gorgurão, delicadamente decorados com flores e pérolas. Personalizável nas cores de sua preferência. O valor corresponde ao par.",
+      preco: "R$ 29,90",
+      foto: "imagens/produtos/par-de-lacos-lauren-20261206-233337-1.jpg",
+      cores: [],
+      escolherCor: false,
+      personalizavel: false,
+    },
 
     // ----- Tiaras -----
     {
