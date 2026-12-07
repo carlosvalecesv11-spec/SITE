@@ -37,7 +37,7 @@ const SITE = {
     whatsapp: "5598970257225",
 
     // Nome de usuário das redes, SEM o @
-    instagram: "ateliecriativa",
+    instagram: "ateliecriativa._",
     tiktok: "ateliecriativa",
   },
 

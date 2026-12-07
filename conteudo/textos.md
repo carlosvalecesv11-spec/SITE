@@ -169,7 +169,7 @@ Texto:
 > Veja as novidades, os bastidores e as peças prontas no nosso Instagram e TikTok.
 
 Botões:
-- Instagram **@ateliecriativa**: https://instagram.com/ateliecriativa
+- Instagram **@ateliecriativa._**: https://instagram.com/ateliecriativa._
 - TikTok **@ateliecriativa**: https://www.tiktok.com/@ateliecriativa
 
 ---
