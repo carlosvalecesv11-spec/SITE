@@ -6,8 +6,8 @@ Lista de coisas combinadas para fazer mais pra frente. Não estão no site ainda
 
 - Alguns produtos específicos (um bordadinho específico, um laço específico) vão deixar a cliente montar a peça:
   - **escolher o desenho do bordado** (ex.: uma lista de desenhos com foto de cada um);
-  - **escolher a cor** (como já funciona hoje).
-- Só esses produtos terão a escolha de desenho. Os outros continuam só com a cor.
+  - **escolher a cor** (como já funciona hoje nos produtos marcados).
+- Só esses produtos terão a escolha de desenho. Os outros continuam como estão.
 - O desenho escolhido precisa ir junto no pedido do WhatsApp, como as cores já vão.
 - Ideia de como fazer: no `dados/site.js`, uma linha `desenhos` no produto (nome + foto de cada desenho) e um campo no painel para cadastrar.
 
@@ -18,6 +18,6 @@ Lista de coisas combinadas para fazer mais pra frente. Não estão no site ainda
 
 ## Já decidido
 
-- **Em todos os produtos a cliente escolhe a cor.** Se o produto tiver uma lista de cores, ela toca nas bolinhas. Se não tiver, ela escreve a cor que quer.
-- **Frete calculado no site** (Melhor Envio + Cloudflare), para a cliente ver o valor antes de ir para o WhatsApp. Passo a passo no COMO-EDITAR.md.
-- **Nem todo produto aceita personalização** (nome, tema, data). Só aparece o campo onde estiver marcado (`personalizavel: true`, ou a caixinha no painel).
+- **A escolha de cor é por produto.** No painel, a caixinha **A cliente escolhe a cor** liga ou desliga. Sem marcar, o produto vai direto para a sacola e a cor é combinada no WhatsApp.
+- **Frete calculado pelo WhatsApp.** O cálculo no site (Melhor Envio + Cloudflare) ficou pronto, mas está desligado. Para religar, veja o COMO-EDITAR.md.
+- **Nem todo produto aceita personalização** (nome, tema, data). Só aparece o campo onde estiver marcado (caixinha **Personalização com nome** no painel, ou `personalizavel: true`).

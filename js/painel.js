@@ -198,6 +198,12 @@
     return null;
   }
 
+  // Sem a linha escolherCor (produto antigo): escolhe cor se tiver lista de cores
+  function escolheCor(p) {
+    if (p.escolherCor === undefined) return Array.isArray(p.cores) ? p.cores.length > 0 : !!String(p.cores || '').trim();
+    return p.escolherCor === true || /^sim$/i.test(String(p.escolherCor || ''));
+  }
+
   function textoDoProduto(p) {
     var linhas = ['    {'];
     var fotos = fotosDe(p);
@@ -211,6 +217,7 @@
     var cores = Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(',');
     cores = cores.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
     linhas.push('      cores: [' + cores.map(function (c) { return JSON.stringify(c); }).join(', ') + '],');
+    linhas.push('      escolherCor: ' + (escolheCor(p) ? 'true' : 'false') + ',');
     var quantas = parseInt(p.quantasCores, 10);
     if (quantas > 1) linhas.push('      quantasCores: ' + quantas + ',');
     var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
@@ -219,7 +226,7 @@
     if (peso > 0) linhas.push('      peso: ' + peso + ',');
     // Campos extras que alguém tenha colocado à mão são mantidos
     Object.keys(p).forEach(function (chave) {
-      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel', 'peso'].indexOf(chave) !== -1) return;
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel', 'peso', 'escolherCor'].indexOf(chave) !== -1) return;
       if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
       linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
     });
@@ -494,7 +501,8 @@
     $('campo-cores').value = (Array.isArray(p.cores) ? p.cores : String(p.cores || '').split(','))
       .map(function (c) { return String(c || '').trim(); }).filter(Boolean).join(', ');
     $('campo-quantas').value = parseInt(p.quantasCores, 10) > 1 ? parseInt(p.quantasCores, 10) : 1;
-    $('campo-peso').value = parseInt(p.peso, 10) > 0 ? parseInt(p.peso, 10) : '';
+    $('campo-escolher-cor').checked = escolheCor(p);
+    $('caixa-cores').hidden = !$('campo-escolher-cor').checked;
     $('campo-personalizavel').checked = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
 
     var lista = categorias();
@@ -554,6 +562,10 @@
       });
     });
     desenharFotos();
+  });
+
+  $('campo-escolher-cor').addEventListener('change', function () {
+    $('caixa-cores').hidden = !this.checked;
   });
 
   $('campo-categoria').addEventListener('change', function () {
@@ -621,8 +633,7 @@
     var quantas = parseInt($('campo-quantas').value, 10);
     if (quantas > 1) produto.quantasCores = quantas; else delete produto.quantasCores;
     produto.personalizavel = $('campo-personalizavel').checked;
-    var peso = parseInt($('campo-peso').value, 10);
-    if (peso > 0) produto.peso = peso; else delete produto.peso;
+    produto.escolherCor = $('campo-escolher-cor').checked;
 
     aviso('Preparando as fotos…', { carregando: true });
     var base = apelido(nome) || 'produto';

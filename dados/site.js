@@ -100,7 +100,8 @@ const SITE = {
   //               VÁRIAS fotos (passam para o lado), entre colchetes:
   //               ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"]
   //               (as fotos precisam estar na pasta imagens/produtos)
-  //   cores     → cores que a cliente pode escolher na sacola, entre colchetes.
+  //   escolherCor → true = a cliente escolhe a cor. false = não aparece cor.
+  //   cores     → (só com escolherCor: true) as cores, entre colchetes.
   //               [] (vazio) = a cliente escreve a cor que quer.
   //               ["Rosa", "Branco", "Azul bebê"]
   //               O site pinta a bolinha sozinho para as cores mais comuns.
@@ -109,8 +110,9 @@ const SITE = {
   //   quantasCores → (opcional) quantas cores a cliente escolhe.
   //               Sem essa linha, ela escolhe 1. Para um kit de 5 cores:
   //               quantasCores: 5,
-  //   personalizavel → true = aparece o campo "Personalização" (nome,
-  //               tema, data). false (ou sem essa linha) = não aparece.
+  //   personalizavel → true = aparece o campo para a cliente escrever o
+  //               nome (ou tema, data). false = não aparece.
+  //   Sem cor e sem nome, o botão "Adicionar à sacola" coloca direto na sacola.
   //
   // EXEMPLO de produto com preço e várias fotos (copie, cole e mude):
   //
@@ -121,6 +123,7 @@ const SITE = {
   //     preco: "R$ 45,00",
   //     foto: ["imagens/produtos/tiara-1.jpg", "imagens/produtos/tiara-2.jpg"],
   //     cores: ["Branco", "Rosa", "Dourado"],
+  //     escolherCor: true,
   //     personalizavel: false,
   //   },
   //
@@ -139,6 +142,7 @@ const SITE = {
       preco: "R$ 49,90",
       foto: ["imagens/produtos/laco-bordado-20261206-185326-1.jpg", "imagens/produtos/laco-bordado-20261206-185326-2.jpg", "imagens/produtos/laco-bordado-20261206-185326-3.jpg"],
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
 
@@ -150,6 +154,7 @@ const SITE = {
       preco: "R$ 64,90",
       foto: "imagens/produtos/tiara-jardim-das-borboletas-20261206-191551-1.jpg",
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
 
@@ -161,6 +166,7 @@ const SITE = {
       preco: "R$ 49,90",
       foto: "imagens/produtos/kit-faixa-de-bebe-20261206-191113-1.jpg",
       cores: [],
+      escolherCor: false,
       quantasCores: 5,
       personalizavel: false,
     },
@@ -173,7 +179,8 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
-      personalizavel: true,
+      escolherCor: false,
+      personalizavel: false,
     },
     {
       nome: "Body bordado",
@@ -182,7 +189,8 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
-      personalizavel: true,
+      escolherCor: false,
+      personalizavel: false,
     },
     {
       nome: "Sapato personalizado",
@@ -191,6 +199,7 @@ const SITE = {
       preco: "R$ 149,90",
       foto: ["imagens/produtos/sapato-personalizado-20261206-190852-1.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-2.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-3.jpg"],
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
 
@@ -202,7 +211,8 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
-      personalizavel: true,
+      escolherCor: false,
+      personalizavel: false,
     },
 
     // ----- Noivas -----
@@ -213,6 +223,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
     {
@@ -222,6 +233,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
     {
@@ -231,6 +243,7 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
+      escolherCor: false,
       personalizavel: false,
     },
 
@@ -242,7 +255,8 @@ const SITE = {
       preco: "",
       foto: "",
       cores: [],
-      personalizavel: true,
+      escolherCor: false,
+      personalizavel: false,
     },
 
   ],

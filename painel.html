@@ -116,31 +116,40 @@
           <span class="campo__dica">Deixe vazio para mostrar "Consulte valores".</span>
         </label>
 
-        <label class="campo">
-          <span class="campo__rotulo">Cores que a cliente pode escolher</span>
-          <input type="text" id="campo-cores" maxlength="400" placeholder="Ex.: Rosa bebê, Branco, Azul bebê, Lilás">
-          <span class="campo__dica">Separe as cores por vírgula. Vazio: a cliente escreve a cor que quer.</span>
-        </label>
+        <div class="opcoes-produto">
+          <span class="campo__rotulo">O que a cliente escolhe neste produto</span>
 
-        <label class="campo" id="campo-quantas-caixa">
-          <span class="campo__rotulo">Quantas cores a cliente escolhe</span>
-          <input type="number" id="campo-quantas" inputmode="numeric" min="1" max="20" value="1">
-          <span class="campo__dica">Ex.: 5 para um kit com 5 faixas. Use 1 quando é só uma cor.</span>
-        </label>
+          <label class="campo campo--marcar">
+            <input type="checkbox" id="campo-escolher-cor">
+            <span>
+              <span class="campo__rotulo">A cliente escolhe a cor</span>
+              <span class="campo__dica">Marcado: aparece a escolha de cor no produto.</span>
+            </span>
+          </label>
 
-        <label class="campo">
-          <span class="campo__rotulo">Peso com embalagem (gramas)</span>
-          <input type="number" id="campo-peso" inputmode="numeric" min="0" max="30000" placeholder="Ex.: 300">
-          <span class="campo__dica">Usado no cálculo do frete. Vazio: usa o pacote padrão (300 g).</span>
-        </label>
+          <div class="campos campos--dentro" id="caixa-cores" hidden>
+            <label class="campo">
+              <span class="campo__rotulo">Cores disponíveis</span>
+              <input type="text" id="campo-cores" maxlength="400" placeholder="Ex.: Rosa bebê, Branco, Azul bebê, Lilás">
+              <span class="campo__dica">Separe por vírgula. Vazio: a cliente escreve a cor que quer.</span>
+            </label>
+            <label class="campo">
+              <span class="campo__rotulo">Quantas cores a cliente escolhe</span>
+              <input type="number" id="campo-quantas" inputmode="numeric" min="1" max="20" value="1">
+              <span class="campo__dica">Ex.: 5 para um kit com 5 faixas. Use 1 quando é só uma cor.</span>
+            </label>
+          </div>
 
-        <label class="campo campo--marcar">
-          <input type="checkbox" id="campo-personalizavel">
-          <span>
-            <span class="campo__rotulo">Dá para personalizar (nome, tema, data)</span>
-            <span class="campo__dica">Marcado: aparece o campo "Personalização" para a cliente escrever.</span>
-          </span>
-        </label>
+          <label class="campo campo--marcar">
+            <input type="checkbox" id="campo-personalizavel">
+            <span>
+              <span class="campo__rotulo">Personalização com nome</span>
+              <span class="campo__dica">Marcado: aparece o campo para a cliente escrever o nome (ou tema, data).</span>
+            </span>
+          </label>
+
+          <span class="campo__dica">Sem nada marcado, o produto vai direto para a sacola.</span>
+        </div>
 
         <label class="campo">
           <span class="campo__rotulo">Descrição</span>

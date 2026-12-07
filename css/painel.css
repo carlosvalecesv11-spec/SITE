@@ -89,6 +89,16 @@
 .campo--marcar > span { display: grid; gap: 4px; }
 .campo--marcar input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--rosa-escuro); }
 
+.opcoes-produto {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--branco);
+}
+.campos--dentro { margin-top: 0; padding-left: 36px; }
+
 .form__botoes { display: grid; gap: 10px; margin-top: 6px; }
 
 .painel__voltar,

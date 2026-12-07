@@ -39,10 +39,12 @@ O painel precisa de uma "chave" do GitHub para conseguir salvar no site. Você c
   - Toque no **✕** para tirar uma foto.
   - O painel diminui o tamanho das fotos sozinho, então o site continua rápido.
 - **Preço:** digite só o número (ex.: `35`) que ele vira `R$ 35,00`. Pode escrever também `A partir de R$ 35,00`. Vazio mostra "Consulte valores".
-- **Cores:** em **Cores que a cliente pode escolher**, escreva as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = a cliente escreve a cor que quer.
-  - Em **Quantas cores a cliente escolhe**, coloque `1` para uma cor só, ou `5` num kit em que ela escolhe 5 cores.
-  - Se uma cor tiver um nome diferente (ex.: `Goiabinha`) e a bolinha sair listrada, escreva o código da cor junto: `Goiabinha #F07E86`. O código aparece só na bolinha, não no pedido.
-- **Personalização:** marque **Dá para personalizar** só nos produtos em que a cliente pode pedir nome, tema ou data. Desmarcado = o campo "Personalização" não aparece.
+- **O que a cliente escolhe:** cada produto tem duas caixinhas. **Sem nada marcado, o produto vai direto para a sacola** (o resto vocês combinam no WhatsApp).
+  - **A cliente escolhe a cor:** marque só nos produtos em que ela escolhe a cor no site. Aí aparecem mais dois campos:
+    - **Cores disponíveis:** as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = a cliente escreve a cor que quer.
+    - **Quantas cores a cliente escolhe:** `1` para uma cor só, ou `5` num kit em que ela escolhe 5 cores.
+    - Se uma cor tiver um nome diferente (ex.: `Goiabinha`) e a bolinha sair listrada, escreva o código da cor junto: `Goiabinha #F07E86`. O código aparece só na bolinha, não no pedido.
+  - **Personalização com nome:** marque só nos produtos em que a cliente pode escrever nome, tema ou data no site. Desmarcado = o campo não aparece.
 - **Produto novo:** toque em **+ Novo produto**. Em categoria, escolha uma aba ou **+ Nova categoria…** para criar uma aba nova.
 - **Apagar produto:** abra o produto e toque em **Apagar este produto** (lá embaixo).
 - Depois de tocar em **Salvar e publicar**, espere a mensagem **"Pronto!"**. O site atualiza em 1 a 3 minutos.
@@ -140,16 +142,21 @@ A primeira foto da lista é a que aparece no card. O card mostra um numerozinho 
 
 ### Cores que a cliente escolhe
 
-Cada produto tem a linha `cores`. Escreva as cores entre os colchetes, cada uma entre aspas, separadas por vírgula:
+Cada produto tem a linha `escolherCor`:
+
+- `escolherCor: false` = o site não pergunta a cor (vocês combinam no WhatsApp).
+- `escolherCor: true` = aparece a escolha de cor. As cores ficam na linha `cores`, entre os colchetes, cada uma entre aspas, separadas por vírgula:
 
 ```js
       cores: ["Rosa bebê", "Branco", "Azul bebê", "Lilás"],
+      escolherCor: true,
 ```
 
-- `cores: []` (vazio) = a cliente escreve a cor que quer num campo de texto.
+- Com `escolherCor: true` e `cores: []` (vazio), a cliente escreve a cor que quer num campo de texto.
 - Para a cliente escolher **mais de uma cor** (ex.: kit com 5 faixas), coloque também `quantasCores: 5,` no produto.
 - Cor com nome diferente, que fica com a bolinha listrada? Escreva o código da cor junto: `"Goiabinha #F07E86"`.
 - `personalizavel: true` = aparece o campo **Personalização** (nome, tema, data). `false` = não aparece.
+- Com `escolherCor: false` e `personalizavel: false`, o botão **Adicionar à sacola** coloca o produto direto na sacola.
 
 ---
 
@@ -239,7 +246,7 @@ Cole o depoimento **entre os colchetes** `[` e `]`:
 
 ## Sacola e pedido pelo WhatsApp (como funciona)
 
-1. A cliente toca em **Adicionar à sacola** e abre a ficha para ela escolher a cor e a quantidade (e a personalização, nos produtos marcados).
+1. A cliente toca em **Adicionar à sacola**. Se o produto não tem nada marcado no painel, ele vai direto para a sacola. Se tem **A cliente escolhe a cor** ou **Personalização com nome**, abre a ficha para ela escolher.
 2. No ícone da sacola (lá em cima, ao lado dos 3 tracinhos) ela vê os itens, os preços, digita o CEP e vê o total.
 3. Ao tocar em **Fazer encomenda**, aparece a tela **"Estamos te levando para o WhatsApp…"** e o WhatsApp abre com o pedido todo escrito: número do pedido (ex.: `AC-123456`), produtos, cores, quantidades, personalização, valores, CEP, cidade e nome.
 4. É só você conferir e confirmar as cores, o prazo e o frete com ela.
@@ -296,7 +303,7 @@ Se preferir, mande só o **endereço** (o que termina em `.workers.dev`) para qu
 **Peso e tamanho dos pacotes**
 
 - O frete depende do peso. Em **`pacotePadrao`** fica o peso (em gramas) e as medidas (em cm) de uma peça já embalada. Ele vale para todos os produtos.
-- Para um produto mais pesado ou maior, coloque o peso nele, pelo painel (campo **Peso com embalagem**) ou no arquivo: `peso: 500,`. Se precisar, também `altura: 10, largura: 20, comprimento: 30,`.
+- Para um produto mais pesado ou maior, coloque o peso nele, no arquivo: `peso: 500,`. Se precisar, também `altura: 10, largura: 20, comprimento: 30,`.
 
 **Só Correios:** em `empresas` está `["Correios"]`, então aparecem só PAC e SEDEX. Para mostrar outras transportadoras também, deixe `empresas: []`.
 
@@ -387,7 +394,7 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 | Texto e foto da seção Sobre | Parte 5: `sobre` |
 | Seção das noivas | Parte 5: `noivas` |
 | Slogan do rodapé | Parte 5: `slogan` |
-| Cores de cada produto | Parte 3: `cores` e `quantasCores` (ou pelo painel) |
+| Cores de cada produto | Parte 3: `escolherCor`, `cores` e `quantasCores` (ou pelo painel) |
 | Textos da sacola e da tela "te levando para o WhatsApp" | Parte 5: `sacola` |
 | Frases do pedido que chega no WhatsApp | Parte 1: `pedidoInicio` e `pedidoFim` |
 | Frete: CEP de saída, cálculo, peso do pacote, frete grátis | Parte 6: `frete` |

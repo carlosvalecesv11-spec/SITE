@@ -582,6 +582,15 @@
     return lista.map(function (x) { return String(x || '').trim(); }).filter(Boolean).map(lerCor);
   }
 
+  // Marcado no painel: "A cliente escolhe a cor" / "Personalização com nome"
+  function sim(v) { return v === true || /^sim$/i.test(String(v || '')); }
+  function escolheCor(p) {
+    if (!p) return false;
+    if (p.escolherCor === undefined) return coresDe(p).length > 0; // produto antigo: vale a lista de cores
+    return sim(p.escolherCor);
+  }
+  function temPersonalizacao(p) { return !!p && sim(p.personalizavel); }
+
   function quantasCoresDe(p) {
     var n = parseInt(p && p.quantasCores, 10);
     return n > 1 ? n : 1;
@@ -838,9 +847,10 @@
       var nomeIcone = cat ? cat.icone : 'laco';
       var fotos = fotosDe(p);
       var preco = String(p.preco || '').trim();
-      var cores = coresDe(p);
+      var temCor = escolheCor(p);
+      var cores = temCor ? coresDe(p) : [];
       var quantas = cores.length ? Math.min(quantasCoresDe(p), cores.length) : quantasCoresDe(p);
-      var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
+      var personalizavel = temPersonalizacao(p);
       var escolhidas = [];
       var qtd = 1;
 
@@ -876,6 +886,7 @@
                   }).join('') + '</div>' +
                   '<p class="opcoes__erro" hidden></p></div>'
                 // Sem lista de cores: a cliente escreve a cor que quer
+                : !temCor ? '<p class="opcoes__erro" hidden></p>'
                 : '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + (quantas > 1 ? 'Quais ' + quantas + ' cores você quer?' : 'Qual cor você quer?') + '</span>' +
                     '<input type="text" class="opcoes__campo" data-cor-escrita maxlength="120" placeholder="' + (quantas > 1 ? 'Ex.: rosa, branco, lilás…' : 'Ex.: rosa bebê') + '">' +
                     '<span class="opcoes__erro" hidden></span></label>') +
@@ -977,7 +988,7 @@
       document.documentElement.classList.add('ficha-aberta');
       if (ficha.showModal) ficha.showModal(); else ficha.setAttribute('open', '');
 
-      if (pedirCor) {
+      if (pedirCor && (temCor || personalizavel)) {
         setTimeout(function () { $('.opcoes', ficha).scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
       }
     };
@@ -990,9 +1001,16 @@
       var alvo = e.target.closest('[data-abrir]');
       if (alvo) { abrirFicha(Number(alvo.getAttribute('data-abrir'))); return; }
 
-      // Botão "Adicionar à sacola" do card: abre a ficha para escolher a cor
+      // Botão "Adicionar à sacola" do card: se tiver cor ou nome para escolher, abre a ficha;
+      // se não, vai direto para a sacola
       var botao = e.target.closest('[data-adicionar]');
-      if (botao) abrirFicha(Number(botao.getAttribute('data-adicionar')), true);
+      if (!botao) return;
+      var indice = Number(botao.getAttribute('data-adicionar'));
+      var p = produtos[indice];
+      if (!p) return;
+      if (escolheCor(p) || temPersonalizacao(p)) { abrirFicha(indice, true); return; }
+      Sacola.adicionar({ nome: String(p.nome).trim(), preco: String(p.preco || '').trim(), cores: [], qtd: 1, obs: '' });
+      avisinho(String(p.nome).trim() + ' na sacola');
     });
   });
 
