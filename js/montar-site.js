@@ -30,6 +30,9 @@
     lixeira: '<path d="M4.8 6.8h14.4M9.6 6.8V4.9c0-.5.4-.9.9-.9h3c.5 0 .9.4.9.9v1.9"/><path d="m6.6 6.8.9 12.4c.1.8.7 1.4 1.5 1.4h6c.8 0 1.4-.6 1.5-1.4l.9-12.4"/>',
     local: '<path d="M12 21s-6.4-5.8-6.4-11a6.4 6.4 0 0 1 12.8 0c0 5.2-6.4 11-6.4 11z"/><circle cx="12" cy="10" r="2.3"/>',
     seta: '<path d="m9 5 7 7-7 7"/>',
+    play: '<circle cx="12" cy="12" r="8.6"/><path d="M10.2 8.8v6.4l5-3.2z"/>',
+    cartao: '<rect x="3.2" y="6" width="17.6" height="12.4" rx="2"/><path d="M3.2 9.8h17.6M6.6 14.6h3.6"/>',
+    presente: '<rect x="4" y="9.4" width="16" height="4" rx=".8"/><path d="M5.4 13.4v6.2c0 .5.4.9.9.9h11.4c.5 0 .9-.4.9-.9v-6.2M12 9.4v11.1"/><path d="M12 9.4c-1.2-2.8-4.6-4.2-5.4-2.6-.7 1.4 1.4 2.6 5.4 2.6zM12 9.4c1.2-2.8 4.6-4.2 5.4-2.6.7 1.4-1.4 2.6-5.4 2.6z"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
     fotos: '<rect x="3.5" y="6.5" width="13" height="13" rx="2"/><path d="M7.5 4.5h11a2 2 0 0 1 2 2v11"/>',
     whatsapp: '<path d="M4.2 19.8 5.4 15.6A8.2 8.2 0 1 1 8.6 18.7z"/><path d="M9.1 8.6c.2-.5.5-.6.9-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.7l-.5.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .4-.2.7-.6.9-.6.3-1.4.4-2.2.1-2.4-.9-4.2-2.7-5.1-5.1-.3-.8-.2-1.6.1-2.2z"/>',
@@ -286,6 +289,31 @@
     if (slogan && !NO_CATALOGO) document.title = 'Ateliê Criativa | ' + slogan;
   });
 
+  // Faixa de promoção (ligada pelo painel). Some sozinha depois do dia "ate".
+  parte('promoção', function () {
+    var texto = String(pegar('promocao.texto', '') || '').trim();
+    if (!sim(pegar('promocao.ligada', false)) || !texto) return;
+    var ate = String(pegar('promocao.ate', '') || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (ate && new Date() > new Date(+ate[1], +ate[2] - 1, +ate[3], 23, 59, 59)) return;
+    var faixa = document.createElement('a');
+    faixa.className = 'faixa-promo';
+    faixa.href = 'catalogo.html';
+    faixa.innerHTML = icone('presente') + '<span>' + formatar(texto) + '</span>';
+    var topo = $('.faixa-topo');
+    if (topo) topo.parentNode.insertBefore(faixa, topo); else document.body.insertBefore(faixa, document.body.firstChild);
+  });
+
+  // Formas de pagamento no rodapé
+  parte('rodapé: pagamento', function () {
+    var pagamento = formasDePagamento();
+    var envio = $('.rodape__envio');
+    if (!pagamento || !envio) return;
+    var p = document.createElement('p');
+    p.className = 'rodape__pagamento';
+    p.textContent = 'Pagamento: ' + pagamento;
+    envio.insertAdjacentElement('afterend', p);
+  });
+
   // Abas do catálogo dentro do menu (3 tracinhos)
   parte('menu: categorias', function () {
     var el = $('#menu-categorias');
@@ -425,6 +453,13 @@
           '<h3 class="passo__titulo">' + escapar(passo.titulo) + '</h3>' +
           '<p>' + escapar(passo.texto) + '</p></li>';
       }).join('');
+      var pagamento = formasDePagamento();
+      if (pagamento) {
+        var linha = document.createElement('p');
+        linha.className = 'pagamento-linha';
+        linha.innerHTML = icone('cartao') + '<span><strong>Formas de pagamento:</strong> ' + escapar(pagamento) + '</span>';
+        $('#passos').insertAdjacentElement('afterend', linha);
+      }
     });
 
     // Depoimentos (a seção só aparece se tiver pelo menos 1)
@@ -591,6 +626,36 @@
   }
   function temPersonalizacao(p) { return !!p && sim(p.personalizavel); }
 
+  // Tamanhos (ex.: sapatinho): marcado no painel "A cliente escolhe o tamanho"
+  function tamanhosDe(p) {
+    var t = p && p.tamanhos;
+    var lista = Array.isArray(t) ? t : String(t || '').split(',');
+    return lista.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  }
+  function escolheTamanho(p) { return !!p && sim(p.escolherTamanho); }
+  function temOpcoes(p) { return escolheCor(p) || escolheTamanho(p) || temPersonalizacao(p); }
+
+  // Vídeo do produto (link do TikTok ou do Instagram)
+  function videoDe(p) {
+    var link = String((p && p.video) || '').trim();
+    if (!/^https:\/\//i.test(link)) return null;
+    var m = link.match(/tiktok\.com\/.*\/video\/(\d+)/i);
+    if (m) return { link: link, rede: 'TikTok', embutir: 'https://www.tiktok.com/player/v1/' + m[1] + '?description=0&music_info=0&rel=0' };
+    m = link.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i);
+    if (m) return { link: link, rede: 'Instagram', embutir: 'https://www.instagram.com/' + (m[1] === 'p' ? 'p' : 'reel') + '/' + m[2] + '/embed/' };
+    return { link: link, rede: /tiktok/i.test(link) ? 'TikTok' : /instagram/i.test(link) ? 'Instagram' : '', embutir: '' };
+  }
+
+  // "Pix, Cartão de crédito e Cartão de débito" -> "Pix, cartão de crédito ou cartão de débito"
+  function formasDePagamento() {
+    var formas = lista('pagamento.formas').map(function (f) { return String(f || '').trim(); }).filter(Boolean)
+      .map(function (f, i) { return i ? f.charAt(0).toLowerCase() + f.slice(1) : f; });
+    if (!formas.length) return '';
+    var texto = formas.length > 1 ? formas.slice(0, -1).join(', ') + ' ou ' + formas[formas.length - 1] : formas[0];
+    var parcelas = String(pegar('pagamento.parcelamento', '') || '').trim();
+    return texto + (parcelas ? ' (' + parcelas + ')' : '');
+  }
+
   function quantasCoresDe(p) {
     var n = parseInt(p && p.quantasCores, 10);
     return n > 1 ? n : 1;
@@ -639,7 +704,8 @@
       adicionar: function (item) {
         var itens = this.itens();
         var igual = itens.filter(function (i) {
-          return i.nome === item.nome && (i.cores || []).join('|') === (item.cores || []).join('|') && (i.obs || '') === (item.obs || '');
+          return i.nome === item.nome && (i.cores || []).join('|') === (item.cores || []).join('|') &&
+            (i.tamanho || '') === (item.tamanho || '') && (i.obs || '') === (item.obs || '');
         })[0];
         if (igual) igual.qtd = Math.min(99, igual.qtd + item.qtd); else itens.push(item);
         gravar(CHAVE, itens);
@@ -789,6 +855,7 @@
       partes.push('*' + (i + 1) + '. ' + it.nome + '*');
       partes.push('Quantidade: ' + it.qtd);
       if (it.cores && it.cores.length) partes.push((it.cores.length > 1 ? 'Cores: ' : 'Cor: ') + it.cores.join(', '));
+      if (it.tamanho) partes.push('Tamanho: ' + it.tamanho);
       if (it.obs) partes.push('Personalização: ' + it.obs);
       partes.push('Valor: ' + (l.preco ? (l.preco.aPartir ? 'a partir de ' : '') + dinheiro(l.preco.valor) + (it.qtd > 1 ? ' cada' : '') : 'a consultar'));
       partes.push('');
@@ -851,6 +918,9 @@
       var cores = temCor ? coresDe(p) : [];
       var quantas = cores.length ? Math.min(quantasCoresDe(p), cores.length) : quantasCoresDe(p);
       var personalizavel = temPersonalizacao(p);
+      var tamanhos = escolheTamanho(p) ? tamanhosDe(p) : [];
+      var tamanho = '';
+      var video = videoDe(p);
       var escolhidas = [];
       var qtd = 1;
 
@@ -874,6 +944,9 @@
             '<h2 class="ficha__nome">' + escapar(nome) + '</h2>' +
             '<p class="produto__preco' + (preco ? '' : ' produto__preco--consulte') + '">' + escapar(preco || semPreco) + '</p>' +
             (p.descricao ? '<p class="ficha__descricao">' + escapar(p.descricao) + '</p>' : '') +
+            (video ? '<div class="ficha__video" data-video>' +
+                '<button type="button" class="ficha__video-botao" data-ver-video>' + icone('play') +
+                '<span>Assistir ao vídeo' + (video.rede ? '<small>' + escapar(video.rede) + '</small>' : '') + '</span></button></div>' : '') +
 
             '<div class="opcoes">' +
               (cores.length
@@ -890,6 +963,13 @@
                 : '<label class="opcoes__grupo"><span class="opcoes__rotulo">' + (quantas > 1 ? 'Quais ' + quantas + ' cores você quer?' : 'Qual cor você quer?') + '</span>' +
                     '<input type="text" class="opcoes__campo" data-cor-escrita maxlength="120" placeholder="' + (quantas > 1 ? 'Ex.: rosa, branco, lilás…' : 'Ex.: rosa bebê') + '">' +
                     '<span class="opcoes__erro" hidden></span></label>') +
+              (tamanhos.length
+                ? '<div class="opcoes__grupo"><p class="opcoes__rotulo">Escolha o tamanho</p>' +
+                  '<div class="tamanhos" role="group" aria-label="Tamanhos">' + tamanhos.map(function (t) {
+                    return '<button type="button" class="tamanho" data-tamanho="' + escapar(t) + '" aria-pressed="false">' + escapar(t) + '</button>';
+                  }).join('') + '</div>' +
+                  '<p class="opcoes__erro" data-erro-tamanho hidden></p></div>'
+                : '') +
               '<div class="opcoes__grupo opcoes__linha"><p class="opcoes__rotulo">Quantidade</p>' +
                 '<div class="contador"><button type="button" data-qtd="-1" aria-label="Diminuir">' + icone('menos') + '</button>' +
                 '<span class="contador__numero" aria-live="polite">1</span>' +
@@ -949,6 +1029,27 @@
       var campoCor = $('[data-cor-escrita]', ficha);
       if (campoCor) campoCor.addEventListener('input', function () { if (campoCor.value.trim()) erroCor.hidden = true; });
 
+      // Tamanho
+      var erroTamanho = $('[data-erro-tamanho]', ficha);
+      $$('.tamanho', ficha).forEach(function (b) {
+        b.addEventListener('click', function () {
+          tamanho = b.getAttribute('data-tamanho');
+          $$('.tamanho', ficha).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          erroTamanho.hidden = true;
+        });
+      });
+
+      // Vídeo: só carrega quando a cliente toca (o site continua leve)
+      var botaoVideo = $('[data-ver-video]', ficha);
+      if (botaoVideo) botaoVideo.addEventListener('click', function () {
+        if (!video.embutir) { window.open(video.link, '_blank', 'noopener'); return; }
+        var caixa = $('[data-video]', ficha);
+        caixa.classList.add('ficha__video--aberto', 'ficha__video--' + video.rede.toLowerCase());
+        caixa.innerHTML = '<iframe src="' + escapar(video.embutir) + '" title="Vídeo: ' + escapar(nome) + '" ' +
+          'allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>' +
+          '<a class="ficha__video-link" href="' + escapar(video.link) + '" target="_blank" rel="noopener">Abrir no ' + escapar(video.rede) + '</a>';
+      });
+
       // Quantidade
       $$('[data-qtd]', ficha).forEach(function (b) {
         b.addEventListener('click', function () {
@@ -972,11 +1073,18 @@
           erroCor.closest('.opcoes__grupo').scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
+        if (tamanhos.length && !tamanho) {
+          erroTamanho.textContent = 'Escolha o tamanho para continuar.';
+          erroTamanho.hidden = false;
+          erroTamanho.closest('.opcoes__grupo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         Sacola.adicionar({
           nome: nome,
           preco: preco,
           cores: corEscrita ? [corEscrita.value.trim().slice(0, 120)] : escolhidas.map(function (n) { return cores[n].nome; }),
           qtd: qtd,
+          tamanho: tamanho,
           obs: personalizavel ? $('[data-personalizacao]', ficha).value.trim().slice(0, 120) : ''
         });
         ficha.close();
@@ -988,7 +1096,7 @@
       document.documentElement.classList.add('ficha-aberta');
       if (ficha.showModal) ficha.showModal(); else ficha.setAttribute('open', '');
 
-      if (pedirCor && (temCor || personalizavel)) {
+      if (pedirCor && temOpcoes(p)) {
         setTimeout(function () { $('.opcoes', ficha).scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
       }
     };
@@ -1008,7 +1116,7 @@
       var indice = Number(botao.getAttribute('data-adicionar'));
       var p = produtos[indice];
       if (!p) return;
-      if (escolheCor(p) || temPersonalizacao(p)) { abrirFicha(indice, true); return; }
+      if (temOpcoes(p)) { abrirFicha(indice, true); return; }
       Sacola.adicionar({ nome: String(p.nome).trim(), preco: String(p.preco || '').trim(), cores: [], qtd: 1, obs: '' });
       avisinho(String(p.nome).trim() + ' na sacola');
     });
@@ -1067,6 +1175,7 @@
           '<div class="sacola__dados">' +
             '<p class="sacola__nome">' + escapar(it.nome) + '</p>' +
             (it.cores && it.cores.length ? '<p class="sacola__detalhe">' + (it.cores.length > 1 ? 'Cores: ' : 'Cor: ') + escapar(it.cores.join(', ')) + '</p>' : '') +
+            (it.tamanho ? '<p class="sacola__detalhe">Tamanho: ' + escapar(it.tamanho) + '</p>' : '') +
             (it.obs ? '<p class="sacola__detalhe">Personalização: ' + escapar(it.obs) + '</p>' : '') +
             '<p class="sacola__preco">' + (l.preco ? (l.preco.aPartir ? 'a partir de ' : '') + dinheiro(l.preco.valor * it.qtd) : escapar(semPreco)) + '</p>' +
             '<div class="sacola__acoes">' +
@@ -1149,6 +1258,7 @@
                 (mostraTotal ? '<div class="sacola__total"><dt>' + rotuloTotal + '</dt><dd>' + (r.aPartir ? 'a partir de ' : '') + dinheiro(r.subtotal + r.frete.valor) + '</dd></div>' : '') +
               '</dl>' +
               '<p class="sacola__aviso">' + escapar(pegar('sacola.aviso', '')) + '</p>' +
+              (formasDePagamento() ? '<p class="sacola__pagamento">' + icone('cartao') + '<span><strong>Pagamento:</strong> ' + escapar(formasDePagamento()) + '</span></p>' : '') +
               '<button type="button" class="botao botao--rosa botao--icone sacola__finalizar" data-finalizar>' +
                 icone('whatsapp') + '<span>' + escapar(pegar('sacola.botaoFinalizar', 'Fazer encomenda')) + '</span></button>' +
               '<button type="button" class="sacola__esvaziar" data-esvaziar>Esvaziar sacola</button>') +

@@ -250,3 +250,7 @@
   animation: gira 0.9s linear infinite;
 }
 @keyframes gira { to { transform: rotate(360deg); } }
+
+/* Botão da faixa de promoção na lista */
+.item--promo { margin: 4px 0 18px; border-style: dashed; }
+.item--promo .item__detalhe { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -110,9 +110,17 @@ const SITE = {
   //   quantasCores → (opcional) quantas cores a cliente escolhe.
   //               Sem essa linha, ela escolhe 1. Para um kit de 5 cores:
   //               quantasCores: 5,
+  //   escolherTamanho → true = a cliente escolhe o tamanho (ex.: sapatinho).
+  //               false ou sem essa linha = não aparece tamanho.
+  //   tamanhos  → (só com escolherTamanho: true) os tamanhos, entre colchetes:
+  //               ["15", "16", "17"] ou ["P", "M", "G"]
   //   personalizavel → true = aparece o campo para a cliente escrever o
   //               nome (ou tema, data). false = não aparece.
-  //   Sem cor e sem nome, o botão "Adicionar à sacola" coloca direto na sacola.
+  //   video     → (opcional) link de um vídeo do produto no TikTok ou no
+  //               Instagram. Aparece na ficha do produto, depois das fotos.
+  //               Ex.: video: "https://www.tiktok.com/@ateliecriativa._/video/123",
+  //   Sem cor, sem tamanho e sem nome, o botão "Adicionar à sacola" coloca
+  //   direto na sacola.
   //
   // EXEMPLO de produto com preço e várias fotos (copie, cole e mude):
   //
@@ -200,6 +208,8 @@ const SITE = {
       foto: ["imagens/produtos/sapato-personalizado-20261206-190852-1.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-2.jpg", "imagens/produtos/sapato-personalizado-20261206-190852-3.jpg"],
       cores: [],
       escolherCor: false,
+      tamanhos: ["13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34"],
+      escolherTamanho: true,
       personalizavel: false,
     },
 
@@ -294,6 +304,25 @@ const SITE = {
 
   // Frase que aparece no rodapé e na aba do navegador
   slogan: "Bordado à mão para os momentos mais especiais.",
+
+  // Faixa de PROMOÇÃO (aparece em cima de tudo, em destaque).
+  // Dá para ligar e desligar pelo painel, em "Faixa de promoção".
+  //   ligada → true = aparece. false = some.
+  //   texto  → o que aparece na faixa. Ex.: "Dia das Mães: 10% de desconto até domingo"
+  //   ate    → (opcional) último dia da promoção, no formato "2026-05-10".
+  //            Depois desse dia a faixa some sozinha. Vazio = fica até desligar.
+  promocao: {
+    ligada: false,
+    texto: "",
+    ate: "",
+  },
+
+  // Formas de pagamento (aparecem na sacola, no "Como encomendar" e no rodapé)
+  //   parcelamento → ex.: "em até 3x sem juros". Vazio = não aparece.
+  pagamento: {
+    formas: ["Pix", "Cartão de crédito", "Cartão de débito"],
+    parcelamento: "",
+  },
 
   // Faixa rosa fininha bem no topo do site
   faixaTopo: "Envio para todo o Brasil • Peças feitas à mão • Encomendas pelo WhatsApp",

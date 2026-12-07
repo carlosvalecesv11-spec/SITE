@@ -44,12 +44,15 @@ O painel precisa de uma "chave" do GitHub para conseguir salvar no site. Você c
     - **Cores disponíveis:** as cores separadas por vírgula (ex.: `Rosa bebê, Branco, Azul bebê, Lilás`). No site, cada cor vira uma bolinha colorida para a cliente tocar. Vazio = a cliente escreve a cor que quer.
     - **Quantas cores a cliente escolhe:** `1` para uma cor só, ou `5` num kit em que ela escolhe 5 cores.
     - Se uma cor tiver um nome diferente (ex.: `Goiabinha`) e a bolinha sair listrada, escreva o código da cor junto: `Goiabinha #F07E86`. O código aparece só na bolinha, não no pedido.
+  - **A cliente escolhe o tamanho:** marque nos produtos com tamanho (ex.: o sapatinho). Em **Tamanhos disponíveis**, escreva os tamanhos separados por vírgula (ex.: `15, 16, 17, 18`). No site, cada tamanho vira um quadradinho para ela tocar, e o tamanho vai junto no pedido do WhatsApp.
   - **Personalização com nome:** marque só nos produtos em que a cliente pode escrever nome, tema ou data no site. Desmarcado = o campo não aparece.
+- **Vídeo:** poste o vídeo do produto no TikTok ou no Instagram, toque em **Compartilhar → Copiar link** e cole no campo **Vídeo** do produto. Na ficha do produto aparece o botão **Assistir ao vídeo**. Link do Instagram toca dentro do site. Do TikTok, o link curto do aplicativo (vm.tiktok.com) abre o vídeo no TikTok. Para tocar dentro do site, abra o vídeo no navegador e copie o endereço completo (com `/video/` no meio).
+- **Faixa de promoção:** na lista de produtos, toque em **Faixa de promoção** (lá em cima). Marque **Mostrar a faixa no site**, escreva o texto (ex.: `Dia das Mães: 10% de desconto até domingo`) e, se quiser, o **último dia**: depois dele a faixa some sozinha. Para tirar antes, desmarque e salve.
 - **Produto novo:** toque em **+ Novo produto**. Em categoria, escolha uma aba ou **+ Nova categoria…** para criar uma aba nova.
 - **Apagar produto:** abra o produto e toque em **Apagar este produto** (lá embaixo).
 - Depois de tocar em **Salvar e publicar**, espere a mensagem **"Pronto!"**. O site atualiza em 1 a 3 minutos.
 
-O painel cuida só dos **produtos**. Para trocar textos, WhatsApp ou depoimentos, use o jeito abaixo, editando o arquivo.
+O painel cuida dos **produtos** e da **faixa de promoção**. Para trocar textos, WhatsApp ou depoimentos, use o jeito abaixo, editando o arquivo.
 
 ---
 
@@ -398,3 +401,59 @@ Nada se perde: o GitHub guarda todas as versões do arquivo para sempre.
 | Textos da sacola e da tela "te levando para o WhatsApp" | Parte 5: `sacola` |
 | Frases do pedido que chega no WhatsApp | Parte 1: `pedidoInicio` e `pedidoFim` |
 | Frete: CEP de saída, cálculo, peso do pacote, frete grátis | Parte 6: `frete` |
+| Tamanhos de um produto (ex.: sapatinho) | Parte 3: `escolherTamanho` e `tamanhos` (ou pelo painel) |
+| Vídeo de um produto | Parte 3: `video` (ou pelo painel) |
+| Faixa de promoção | Parte 5: `promocao` (ou pelo painel) |
+| Formas de pagamento e parcelamento | Parte 5: `pagamento` |
+
+---
+
+## Aparecer no Google
+
+O site já tem os arquivos que o Google usa para ler as páginas (`robots.txt` e `sitemap.xml`). O painel fica de fora: o Google não mostra ele.
+
+**Se for comprar o endereço próprio (parte abaixo), faça isso antes**, para cadastrar no Google já o endereço definitivo.
+
+### 1. Cadastrar o site no Google (Google Search Console)
+
+1. Entre em **search.google.com/search-console** com a conta Google do ateliê.
+2. Toque em **Adicionar propriedade**.
+   - **Com endereço próprio:** escolha **Domínio** e escreva `ateliecriativa.com.br`. O Google mostra um código que começa com `google-site-verification=`. No Registro.br, abra o endereço → **DNS** → **Editar zona** → **Nova entrada**: tipo **TXT**, nome vazio, e cole o código. Salve, volte no Google e toque em **Verificar** (pode levar algumas horas).
+   - **Sem endereço próprio:** escolha **Prefixo do URL** e cole `https://carlosvalecesv11-spec.github.io/SITE/`. Escolha o jeito **Tag HTML**, copie a linha que ele mostra e mande para quem cuida do site colocar. Depois toque em **Verificar**.
+3. Já verificado, abra **Sitemaps** no menu, escreva `sitemap.xml` e toque em **Enviar**.
+4. Em alguns dias o site começa a aparecer nas buscas. Pesquisar `site:` + o endereço mostra o que o Google já leu.
+
+### 2. Perfil do ateliê no Google (Google Perfil da Empresa)
+
+É aquele quadro com nome, fotos, horário e avaliações que aparece quando alguém pesquisa o nome do ateliê, e também no Google Maps.
+
+1. Entre em **google.com/business** e toque em **Gerenciar agora**.
+2. Nome: **Ateliê Criativa**. Categoria: procure algo como **Loja de artesanato** ou **Bordado**.
+3. Quando perguntar se tem um local para clientes visitarem: se não atende no endereço, responda **Não** e marque as regiões onde entrega (ex.: São Paulo). O endereço de casa fica escondido.
+4. Coloque o WhatsApp e o site.
+5. O Google pede para confirmar que o negócio existe (às vezes por vídeo mostrando o ateliê e as peças). Siga o que ele pedir.
+6. Depois, coloque fotos das peças e peça para as clientes deixarem avaliação lá.
+
+Importante: o Google só aceita negócios que têm contato em pessoa com o cliente (atendimento, retirada ou entrega feita por vocês). Negócio só online pode ser recusado. Como vocês entregam em São Paulo, responda conforme o que fazem de verdade.
+
+---
+
+## Endereço próprio (ex.: ateliecriativa.com.br)
+
+Custa cerca de **R$ 40 por ano** no Registro.br (o site oficial dos endereços `.com.br`). O site continua no mesmo lugar, de graça; só muda o endereço que a cliente digita.
+
+1. Entre em **registro.br**, pesquise `ateliecriativa.com.br` (ou outro nome, se esse já tiver dono) e compre com o CPF ou CNPJ. Pague o boleto ou Pix.
+2. Ainda no Registro.br, abra o endereço comprado → **DNS** → **Editar zona** (se pedir, toque em **Utilizar DNS do Registro.br**). Crie estas entradas:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| A | (vazio) | `185.199.108.153` |
+| A | (vazio) | `185.199.109.153` |
+| A | (vazio) | `185.199.110.153` |
+| A | (vazio) | `185.199.111.153` |
+| CNAME | `www` | `carlosvalecesv11-spec.github.io` |
+
+3. Salve. Pode levar algumas horas para valer.
+4. No GitHub, abra o repositório **SITE** → **Settings** → **Pages**. Em **Custom domain**, escreva `ateliecriativa.com.br` e toque em **Save**. Quando aparecer o certinho verde, marque **Enforce HTTPS**.
+5. Avise quem cuida do site para trocar o endereço no `sitemap.xml`, no `robots.txt` e na imagem do link (`og:image`) do `index.html` e do `catalogo.html`.
+

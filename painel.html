@@ -76,6 +76,11 @@
         <h1 class="tela__titulo">Seus <em>produtos</em></h1>
         <button type="button" class="botao botao--rosa" id="botao-novo">+ Novo produto</button>
       </div>
+      <button type="button" class="item item--promo" id="botao-promocao">
+        <span class="item__texto"><span class="item__nome">Faixa de promoção</span>
+        <span class="item__detalhe" id="promocao-resumo">Desligada</span></span>
+        <span class="item__seta" aria-hidden="true">›</span>
+      </button>
       <p class="tela__dica">Toque num produto para colocar fotos, mudar o preço ou o texto.</p>
       <div id="lista-produtos"></div>
     </section>
@@ -141,6 +146,22 @@
           </div>
 
           <label class="campo campo--marcar">
+            <input type="checkbox" id="campo-escolher-tamanho">
+            <span>
+              <span class="campo__rotulo">A cliente escolhe o tamanho</span>
+              <span class="campo__dica">Marcado: aparecem os tamanhos para ela tocar (ex.: sapatinho).</span>
+            </span>
+          </label>
+
+          <div class="campos campos--dentro" id="caixa-tamanhos" hidden>
+            <label class="campo">
+              <span class="campo__rotulo">Tamanhos disponíveis</span>
+              <input type="text" id="campo-tamanhos" maxlength="400" placeholder="Ex.: 15, 16, 17, 18, 19, 20">
+              <span class="campo__dica">Separe por vírgula. Pode ser número ou letra (P, M, G).</span>
+            </label>
+          </div>
+
+          <label class="campo campo--marcar">
             <input type="checkbox" id="campo-personalizavel">
             <span>
               <span class="campo__rotulo">Personalização com nome</span>
@@ -156,11 +177,46 @@
           <textarea id="campo-descricao" rows="4" maxlength="400"></textarea>
         </label>
 
+        <label class="campo">
+          <span class="campo__rotulo">Vídeo (opcional)</span>
+          <input type="url" id="campo-video" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Cole o link do vídeo no TikTok ou Instagram">
+          <span class="campo__dica">No TikTok ou no Instagram, toque em Compartilhar → Copiar link e cole aqui. Vazio = sem vídeo.</span>
+        </label>
+
         <div class="form__botoes">
           <button type="submit" class="botao botao--rosa">Salvar e publicar</button>
           <button type="button" class="botao botao--contorno" id="botao-cancelar">Cancelar</button>
         </div>
         <button type="button" class="painel__apagar" id="botao-apagar">Apagar este produto</button>
+      </form>
+    </section>
+
+    <!-- 4. Faixa de promoção -->
+    <section class="tela" id="tela-promocao" hidden>
+      <button type="button" class="painel__voltar" id="promocao-voltar">← Voltar</button>
+      <h1 class="tela__titulo">Faixa de <em>promoção</em></h1>
+      <p class="tela__dica">Uma faixa escura, em destaque, bem no topo do site. Use para datas como Dia das Mães, Natal ou Black Friday.</p>
+      <form id="form-promocao" class="campos" novalidate>
+        <label class="campo campo--marcar">
+          <input type="checkbox" id="campo-promo-ligada">
+          <span>
+            <span class="campo__rotulo">Mostrar a faixa no site</span>
+            <span class="campo__dica">Desmarcado: a faixa some (o texto fica guardado para a próxima vez).</span>
+          </span>
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Texto da faixa</span>
+          <input type="text" id="campo-promo-texto" maxlength="120" placeholder="Ex.: Dia das Mães: 10% de desconto até domingo">
+        </label>
+        <label class="campo">
+          <span class="campo__rotulo">Último dia (opcional)</span>
+          <input type="date" id="campo-promo-ate">
+          <span class="campo__dica">Depois desse dia a faixa some sozinha. Vazio: fica até você desmarcar.</span>
+        </label>
+        <div class="form__botoes">
+          <button type="submit" class="botao botao--rosa">Salvar e publicar</button>
+          <button type="button" class="botao botao--contorno" id="promocao-cancelar">Cancelar</button>
+        </div>
       </form>
     </section>
 

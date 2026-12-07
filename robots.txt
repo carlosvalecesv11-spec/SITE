@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /painel.html
+
+Sitemap: https://carlosvalecesv11-spec.github.io/SITE/sitemap.xml

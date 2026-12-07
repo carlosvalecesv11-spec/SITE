@@ -74,7 +74,7 @@
   }
 
   function mostrarTela(id) {
-    ['tela-entrar', 'tela-lista', 'tela-editar', 'tela-carregando'].forEach(function (t) { $(t).hidden = t !== id; });
+    ['tela-entrar', 'tela-lista', 'tela-editar', 'tela-promocao', 'tela-carregando'].forEach(function (t) { $(t).hidden = t !== id; });
     $('acoes-topo').hidden = id === 'tela-entrar' || id === 'tela-carregando';
     window.scrollTo(0, 0);
   }
@@ -221,12 +221,20 @@
     var quantas = parseInt(p.quantasCores, 10);
     if (quantas > 1) linhas.push('      quantasCores: ' + quantas + ',');
     var personalizavel = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
+    var tamanhos = (Array.isArray(p.tamanhos) ? p.tamanhos : String(p.tamanhos || '').split(','))
+      .map(function (t) { return String(t || '').trim(); }).filter(Boolean);
+    var escolheTam = p.escolherTamanho === true || /^sim$/i.test(String(p.escolherTamanho || ''));
+    if (tamanhos.length || escolheTam) {
+      linhas.push('      tamanhos: [' + tamanhos.map(function (t) { return JSON.stringify(t); }).join(', ') + '],');
+      linhas.push('      escolherTamanho: ' + (escolheTam ? 'true' : 'false') + ',');
+    }
     linhas.push('      personalizavel: ' + (personalizavel ? 'true' : 'false') + ',');
+    if (String(p.video || '').trim()) linhas.push('      video: ' + JSON.stringify(String(p.video).trim()) + ',');
     var peso = parseInt(p.peso, 10);
     if (peso > 0) linhas.push('      peso: ' + peso + ',');
     // Campos extras que alguém tenha colocado à mão são mantidos
     Object.keys(p).forEach(function (chave) {
-      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel', 'peso', 'escolherCor'].indexOf(chave) !== -1) return;
+      if (['nome', 'categoria', 'descricao', 'preco', 'foto', 'cores', 'quantasCores', 'personalizavel', 'peso', 'escolherCor', 'tamanhos', 'escolherTamanho', 'video'].indexOf(chave) !== -1) return;
       if (!/^[A-Za-z_$][\w$]*$/.test(chave)) return;
       linhas.push('      ' + chave + ': ' + JSON.stringify(p[chave]) + ',');
     });
@@ -464,6 +472,7 @@
       grupos[cat].push(i);
     });
 
+    $('promocao-resumo').textContent = resumoPromocao();
     var semPreco = (estado.site.secaoProdutos && estado.site.secaoProdutos.semPreco) || 'Consulte valores';
     $('lista-produtos').innerHTML = ordem.map(function (cat) {
       return '<div class="grupo"><h2 class="grupo__titulo">' + escapar(cat) + '</h2>' +
@@ -503,6 +512,11 @@
     $('campo-quantas').value = parseInt(p.quantasCores, 10) > 1 ? parseInt(p.quantasCores, 10) : 1;
     $('campo-escolher-cor').checked = escolheCor(p);
     $('caixa-cores').hidden = !$('campo-escolher-cor').checked;
+    $('campo-tamanhos').value = (Array.isArray(p.tamanhos) ? p.tamanhos : String(p.tamanhos || '').split(','))
+      .map(function (t) { return String(t || '').trim(); }).filter(Boolean).join(', ');
+    $('campo-escolher-tamanho').checked = p.escolherTamanho === true || /^sim$/i.test(String(p.escolherTamanho || ''));
+    $('caixa-tamanhos').hidden = !$('campo-escolher-tamanho').checked;
+    $('campo-video').value = p.video || '';
     $('campo-personalizavel').checked = p.personalizavel === true || /^sim$/i.test(String(p.personalizavel || ''));
 
     var lista = categorias();
@@ -566,6 +580,9 @@
 
   $('campo-escolher-cor').addEventListener('change', function () {
     $('caixa-cores').hidden = !this.checked;
+  });
+  $('campo-escolher-tamanho').addEventListener('change', function () {
+    $('caixa-tamanhos').hidden = !this.checked;
   });
 
   $('campo-categoria').addEventListener('change', function () {
@@ -634,6 +651,11 @@
     if (quantas > 1) produto.quantasCores = quantas; else delete produto.quantasCores;
     produto.personalizavel = $('campo-personalizavel').checked;
     produto.escolherCor = $('campo-escolher-cor').checked;
+    produto.tamanhos = $('campo-tamanhos').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+    produto.escolherTamanho = $('campo-escolher-tamanho').checked;
+    var video = $('campo-video').value.trim();
+    if (video && !/^https?:\/\//i.test(video)) video = 'https://' + video;
+    if (video) produto.video = video; else delete produto.video;
 
     aviso('Preparando as fotos…', { carregando: true });
     var base = apelido(nome) || 'produto';
@@ -680,6 +702,93 @@
     var lista = estado.produtos.slice();
     lista.splice(estado.editando, 1);
     salvar(lista, [], fotosDe(p), [], 'Painel: apaga ' + p.nome);
+  });
+
+  // ---------------------------------------------------------------
+  // Faixa de promoção
+  // ---------------------------------------------------------------
+  function promocaoAtual() {
+    var p = (estado.site && estado.site.promocao) || {};
+    return {
+      ligada: p.ligada === true || /^sim$/i.test(String(p.ligada || '')),
+      texto: String(p.texto || '').trim(),
+      ate: /^\d{4}-\d{2}-\d{2}$/.test(String(p.ate || '').trim()) ? String(p.ate).trim() : ''
+    };
+  }
+
+  function resumoPromocao() {
+    var p = promocaoAtual();
+    if (!p.ligada || !p.texto) return 'Desligada';
+    if (p.ate) {
+      var d = p.ate.split('-');
+      if (new Date() > new Date(+d[0], +d[1] - 1, +d[2], 23, 59, 59)) return 'Terminou em ' + d[2] + '/' + d[1];
+      return 'Ligada até ' + d[2] + '/' + d[1] + ': ' + p.texto;
+    }
+    return 'Ligada: ' + p.texto;
+  }
+
+  // Troca o bloco "promocao: { ... }" dentro de dados/site.js
+  function textoComPromocao(p) {
+    var bloco = 'promocao: {\n' +
+      '    ligada: ' + (p.ligada ? 'true' : 'false') + ',\n' +
+      '    texto: ' + JSON.stringify(p.texto) + ',\n' +
+      '    ate: ' + JSON.stringify(p.ate) + ',\n' +
+      '  }';
+    var texto = estado.texto;
+    var mascara = mascarar(texto);
+    var m = /\bpromocao\s*:\s*\{/.exec(mascara);
+    var novo;
+    if (m) {
+      var abre = m.index + m[0].length - 1, nivel = 0, fecha = -1;
+      for (var i = abre; i < mascara.length; i++) {
+        if (mascara[i] === '{' || mascara[i] === '[') nivel++;
+        else if (mascara[i] === '}' || mascara[i] === ']') { nivel--; if (nivel === 0) { fecha = i; break; } }
+      }
+      if (fecha < 0) throw Erro('Não consegui ler a parte "promocao" de dados/site.js. Nada foi salvo.', 0);
+      novo = texto.slice(0, m.index) + bloco + texto.slice(fecha + 1);
+    } else {
+      var f = /\n(\s*)faixaTopo\s*:/.exec(mascara);
+      if (!f) throw Erro('Não encontrei onde colocar a promoção em dados/site.js. Nada foi salvo.', 0);
+      novo = texto.slice(0, f.index) + '\n\n  ' + bloco + ',\n' + texto.slice(f.index);
+    }
+    var conferido = avaliar(novo);
+    if (!conferido.promocao || conferido.promocao.texto !== p.texto || conferido.produtos.length !== estado.produtos.length) {
+      throw Erro('Algo saiu errado ao montar a promoção. Nada foi salvo.', 0);
+    }
+    return novo;
+  }
+
+  $('botao-promocao').addEventListener('click', function () {
+    var p = promocaoAtual();
+    $('campo-promo-ligada').checked = p.ligada;
+    $('campo-promo-texto').value = p.texto;
+    $('campo-promo-ate').value = p.ate;
+    mostrarTela('tela-promocao');
+  });
+  $('promocao-voltar').addEventListener('click', voltarParaLista);
+  $('promocao-cancelar').addEventListener('click', voltarParaLista);
+
+  $('form-promocao').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = {
+      ligada: $('campo-promo-ligada').checked,
+      texto: $('campo-promo-texto').value.replace(/\s+/g, ' ').replace(/"/g, '\u201D').trim(),
+      ate: $('campo-promo-ate').value || ''
+    };
+    if (p.ligada && !p.texto) { aviso('Escreva o texto da faixa (ou desmarque "Mostrar a faixa no site").'); return; }
+    var novo;
+    try { novo = textoComPromocao(p); } catch (erro) { aviso(erro.message); return; }
+    aviso('Salvando…', { carregando: true });
+    publicar([], novo, [], 'Painel: faixa de promoção ' + (p.ligada ? 'ligada' : 'desligada')).then(function () {
+      estado.site = avaliar(novo);
+      voltarParaLista();
+      return aviso('Pronto! Salvo com sucesso.\nEm 1 a 3 minutos aparece no site.');
+    }).catch(function (erro) {
+      if (erro.status === 409 || erro.status === 422) {
+        return aviso(erro.message).then(function () { return carregar(); }).catch(function (e2) { aviso(e2.message); });
+      }
+      return aviso(erro.message);
+    });
   });
 
   // ---------------------------------------------------------------
