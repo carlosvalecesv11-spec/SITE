@@ -699,7 +699,7 @@
         altura: Number(p.altura) || Number(padrao.altura) || 6,
         largura: Number(p.largura) || Number(padrao.largura) || 15,
         comprimento: Number(p.comprimento) || Number(padrao.comprimento) || 20,
-        valor: l.preco ? l.preco.valor : 0,
+        valor: pegar('frete.declararValor', false) === true && l.preco ? l.preco.valor : 0,
         quantidade: l.item.qtd
       };
     });
@@ -739,11 +739,13 @@
       var chave = chaveDoFrete(entrega.cep, linhas);
       var margem = Math.max(0, Number(pegar('frete.margem', 0)) || 0);
       var empresas = lista('frete.empresas').map(normalizar);
+      var servicos = lista('frete.servicos').map(normalizar);
       var opcoes = entrega.cotacao && entrega.cotacao.chave === chave ? entrega.cotacao.opcoes || [] : null;
       if (opcoes === null && calculoFrete.chave === chave && calculoFrete.estado === 'erro') opcoes = [];
       if (opcoes) {
         opcoes = opcoes.filter(function (o) {
-          return !empresas.length || empresas.indexOf(normalizar(o.empresa)) !== -1;
+          return (!empresas.length || empresas.indexOf(normalizar(o.empresa)) !== -1) &&
+            (!servicos.length || servicos.indexOf(normalizar(o.servico)) !== -1);
         }).map(function (o) {
           return { servico: o.servico, empresa: o.empresa, dias: o.dias, valor: Math.round(o.valor * (100 + margem)) / 100 };
         });

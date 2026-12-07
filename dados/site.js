@@ -430,6 +430,13 @@ const SITE = {
     // Quais empresas aparecem para a cliente. ["Correios"] = só PAC e SEDEX.
     // Para mostrar todas (Jadlog etc.), deixe vazio: []
     empresas: ["Correios"],
+    // Quais serviços aparecem (os que dá para pagar no balcão).
+    // Vazio [] = todos.
+    servicos: ["PAC", "SEDEX"],
+
+    // Valor declarado (seguro) no cálculo. false = sem seguro (mais barato),
+    // como quando vocês mandam no balcão sem declarar valor.
+    declararValor: false,
 
     // Margem em cima do frete calculado, em porcentagem (30 = +30%).
     // O Melhor Envio calcula o preço da etiqueta DELE, que é mais barato
